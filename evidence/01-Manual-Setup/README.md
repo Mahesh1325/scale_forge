@@ -119,7 +119,12 @@ The project owner confirmed enabling these rules in [Project #6 workflows](https
 | Item reopened | Todo | Owner-confirmed |
 | Pull request merged | Done | Owner-confirmed |
 
-**Pending verification** applies to independent workflow inspection and trigger tests. The nine Todo readbacks validate the saved field values. Codex set those values explicitly during backlog creation, so the readbacks do not establish that the item-added rule fired. No close, reopen or merge was performed for this evidence task.
+**Pending verification** applies to independent workflow inspection and tests of the Item added, Item reopened, and Pull request merged triggers. The nine Todo readbacks validate the saved field values. Codex set those values explicitly during backlog creation, so the readbacks do not establish that the Item added rule fired.
+
+#### Item closed automation test
+
+- **Owner confirmation on 2026-12-06.** The owner reported that a screenshot confirmed the successful Item closed → Done test on [SF-SETUP-002 (#2)](https://github.com/Mahesh1325/scale_forge/issues/2). A screenshot file was not supplied for this record.
+- **Independent GitHub readback.** The issue API reported #2 closed as completed at 19:10:14 IST. The issue timeline recorded the close event by `Mahesh1325`, and Project #6 showed the issue in Done. These reads corroborate the resulting state. Attribution to the automation comes from the owner's screenshot confirmation.
 
 ### Prompt references and approvals
 

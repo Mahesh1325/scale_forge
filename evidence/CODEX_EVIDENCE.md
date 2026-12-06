@@ -73,8 +73,8 @@ Copy this field list for each significant activity and use a stable task ID as t
 | Commit SHA | Not available for this documentation change. The observed pre-edit checkout revision was `69d858e363d961cccd29732df1d4bc10760cca4f`. |
 | Pull request reference | Not available |
 | Supporting evidence | [Manual setup and backlog verification](01-Manual-Setup/README.md#sf-setup-002--github-project-management-setup), [owner-confirmed automation](01-Manual-Setup/README.md#project-automation) and [prompt references](01-Manual-Setup/README.md#prompt-references-and-approvals). |
-| Known limitations | The owner confirmed the automation configuration. Independent workflow inspection and trigger tests are pending verification. The default repository setting and Linux CLI checks are also owner-reported. |
-| Completion status | Backlog creation and configuration verified. Automation configuration recorded from the owner. Documentation ready for human review. GitHub issue #2 was open at readback. |
+| Known limitations | The owner confirmed the automation configuration and later confirmed the Item closed test from a screenshot. Codex independently verified the resulting closed issue and Done status. Workflow execution and the other trigger tests remain pending independent verification. The default repository setting and Linux CLI checks are owner-reported. |
+| Completion status | Backlog creation and configuration verified. Issue #2 was open at initial readback and closed as completed at follow-up. See the [automation test record](01-Manual-Setup/README.md#item-closed-automation-test). |
 
 ## SF-SETUP-003 — Establish branching and pull request workflow
 
@@ -96,8 +96,21 @@ Copy this field list for each significant activity and use a stable task ID as t
 | Bugs or issues discovered | Initial inspection showed that `main` had no active protection rules. The first local template render showed empty bullets under Changes and Verification. |
 | Corrections and improvements | Documented a main-only ruleset, a later CI gate tied to SF-AUTO-001, and an issue-to-merge example. Kept the approved template prompts as comments without the empty list items, then rechecked the rendered result. |
 | GitHub issue reference | [SF-SETUP-003 (#3)](https://github.com/Mahesh1325/scale_forge/issues/3) |
-| Commit SHA | Not available for this change. The pre-edit revision is recorded above. |
-| Pull request reference | Not available |
+| Commit SHA | [`fb64b040349c1ff8b01ae7d3d993697ae8deaacc`](https://github.com/Mahesh1325/scale_forge/commit/fb64b040349c1ff8b01ae7d3d993697ae8deaacc), the squash commit on `main`. |
+| Pull request reference | [PR #12](https://github.com/Mahesh1325/scale_forge/pull/12) |
 | Supporting evidence | [Issue-to-merge example](../docs/development-workflow.md#example-from-issue-to-merge) and [PR template](../.github/pull_request_template.md). |
-| Known limitations | The template was rendered locally. GitHub PR prefill, branch protection, and merge behavior remain unverified for this change. |
-| Completion status | Documentation and local verification complete. GitHub settings, commit, push, and merge are pending. |
+| Known limitations | The template was rendered locally. GitHub PR prefill remains unverified. Read-only inspection confirmed the active protection rules and effective merge settings. |
+| Completion status | The owner reported merging PR #12. Codex verified the squash commit on `main`, issue #3 closed as completed, Project status Done, and deletion of the remote PR branch. |
+
+### Post-merge verification on 2026-12-06
+
+The owner reported the squash merge and issue closure and asked Codex to verify the result, capture the owner-confirmed automation test, and recommend local cleanup.
+
+| Check | Command and observed result |
+| --- | --- |
+| Pull request and commit | `gh pr view 12` reported MERGED into `main` at 20:57:48 IST and listed #3 as a closing reference. The GitHub commit and branch reads confirmed that `main` pointed to `fb64b040349c1ff8b01ae7d3d993697ae8deaacc`. The squash commit had one parent, `6e118b49ccf79745d373c51ce44f92089b49e507`, and its tree matched PR head `8657be6a5bc3b8c4f6e920612f53a82ddb5cf02c`. |
+| Issue and Project | `gh api repos/Mahesh1325/scale_forge/issues/3` reported closed as completed at 20:57:49 IST. `gh project item-list 6 --owner Mahesh1325` showed issue #3 in Done with P1 - High, Shared, Manual Setup / Operations, and Day 1. The final issue and Project states do not identify which workflow ran. |
+| Branch protection | The branch endpoint marked `main` protected. The active rules and ruleset endpoints returned ruleset `28873548`, **Protect main**, targeting the default branch. It requires a PR, restricts deletion and force pushes, has zero required approvals and an empty bypass list, and requires no CI status checks yet. The legacy protection endpoint returned HTTP 404. The ruleset endpoints confirmed the active protection. |
+| Merge settings | `gh repo view` confirmed squash enabled, merge commits and rebase disabled, and automatic branch deletion enabled. The ruleset PR rule still lists all three merge methods as allowed. Repository-level settings currently limit merging to squash. |
+| Remote topic branch | The ref endpoint returned HTTP 404, and `git ls-remote --exit-code --heads origin refs/heads/setup/SF-SETUP-003-branching-workflow` returned exit 2 with no matching ref. |
+| Local cleanup | Local `main` was initially one commit behind `origin/main`. A guarded `git merge --ff-only origin/main` reported that it was already up to date. The local topic tip and the squash commit had identical trees, and the checkout inventory showed only `main` checked out. Recheck tree equality and worktrees before pruning the stale tracking ref and removing the local topic branch. Branch cleanup was left for the owner. |
