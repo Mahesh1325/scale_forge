@@ -75,3 +75,29 @@ Copy this field list for each significant activity and use a stable task ID as t
 | Supporting evidence | [Manual setup and backlog verification](01-Manual-Setup/README.md#sf-setup-002--github-project-management-setup), [owner-confirmed automation](01-Manual-Setup/README.md#project-automation) and [prompt references](01-Manual-Setup/README.md#prompt-references-and-approvals). |
 | Known limitations | The owner confirmed the automation configuration. Independent workflow inspection and trigger tests are pending verification. The default repository setting and Linux CLI checks are also owner-reported. |
 | Completion status | Backlog creation and configuration verified. Automation configuration recorded from the owner. Documentation ready for human review. GitHub issue #2 was open at readback. |
+
+## SF-SETUP-003 — Establish branching and pull request workflow
+
+| Field | Record |
+| --- | --- |
+| Actual date | 2026-12-06 (Asia/Kolkata) |
+| Development stage | Manual Setup / Operations, with documentation. |
+| Objective | Document a lightweight issue-to-merge workflow and provide a reusable pull request template for a solo developer. |
+| Codex interface | Codex desktop app. Verification used Windows PowerShell, Git, and GitHub CLI. |
+| Actual model | Not available |
+| Session identifier or reference | Not available |
+| Original prompt | Codex chat message titled “Task: SF-SETUP-003 — Branching and Pull Request Workflow.” The owner requested repository and issue inspection, a workflow and PR template proposal, and an approval pause before edits. |
+| Follow-up prompts and iterations | The owner approved the proposed strategy and authorized creating the guide and template, linking the guide from the README, updating the register, and verifying all changes. |
+| Codex-generated contributions | Inspected the checkout and GitHub settings, proposed the workflow, and wrote the guide, template, README link, and evidence entry after approval. Verified the documentation and checked the GitHub issue links. |
+| Human contributions and decisions | Approved the issue-based branch naming, conventional subjects, human review, squash merges, branch cleanup, and phased protection strategy. The owner reserved GitHub settings changes, commit, push, and merge for later. |
+| Files created or modified | Created [development workflow](../docs/development-workflow.md) and [pull request template](../.github/pull_request_template.md). Updated the [project README](../README.md) and this register. |
+| Verification commands | Used `git status --short --branch`, `git rev-parse HEAD`, `git diff --check`, and `git -c core.autocrlf=false diff --no-index --check -- /dev/null <new-file>`. Used PowerShell `ConvertFrom-Markdown` to inspect rendered headings, links, the numbered example, and review checkboxes. A Node.js check resolved the changed relative links and anchors. Read issues #3 and #11 using `gh api`. |
+| Actual verification results | The starting tree was clean on `setup/SF-SETUP-003-branching-workflow` at `6e118b49ccf79745d373c51ce44f92089b49e507`. Whitespace checks passed for the tracked edits and both new files. The guide and PR template rendered locally with the expected structure, including two review checkboxes. Changed relative links resolved, and GitHub returned the expected open issues #3 and #11. |
+| Bugs or issues discovered | Initial inspection showed that `main` had no active protection rules. The first local template render showed empty bullets under Changes and Verification. |
+| Corrections and improvements | Documented a main-only ruleset, a later CI gate tied to SF-AUTO-001, and an issue-to-merge example. Kept the approved template prompts as comments without the empty list items, then rechecked the rendered result. |
+| GitHub issue reference | [SF-SETUP-003 (#3)](https://github.com/Mahesh1325/scale_forge/issues/3) |
+| Commit SHA | Not available for this change. The pre-edit revision is recorded above. |
+| Pull request reference | Not available |
+| Supporting evidence | [Issue-to-merge example](../docs/development-workflow.md#example-from-issue-to-merge) and [PR template](../.github/pull_request_template.md). |
+| Known limitations | The template was rendered locally. GitHub PR prefill, branch protection, and merge behavior remain unverified for this change. |
+| Completion status | Documentation and local verification complete. GitHub settings, commit, push, and merge are pending. |
