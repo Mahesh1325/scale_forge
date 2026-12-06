@@ -49,3 +49,29 @@ Copy this field list for each significant activity and use a stable task ID as t
 | Supporting evidence | [Manual setup verification](01-Manual-Setup/README.md) and [evidence index](README.md). |
 | Known limitations | Repository write access, current Git remote connectivity and deployment are pending verification. Application implementation and testing have yet to begin. |
 | Completion status | Evidence pack initialized. Open setup checks are tracked in the [manual setup record](01-Manual-Setup/README.md#pending-setup-and-known-blockers). |
+
+## SF-SETUP-002 — GitHub Project management setup
+
+| Field | Record |
+| --- | --- |
+| Actual date | 2026-12-06 (Asia/Kolkata). GitHub creation timestamps confirm the backlog activity date. |
+| Development stage | Manual Setup / Operations, with a Document follow-up. Project automation was configured by the owner. |
+| Objective | Establish a traceable GitHub Project workflow and populate the Foundation & Architecture milestone with the initial development backlog. |
+| Codex interface | Codex desktop app. Execution used Windows PowerShell and native GitHub CLI. |
+| Actual model | Not available |
+| Session identifier or reference | Not available |
+| Original prompt | [Initial backlog request excerpt and reference](01-Manual-Setup/README.md#prompt-references-and-approvals). |
+| Follow-up prompts and iterations | The owner approved Phases B and C, approved the track mappings, directed use of separate Understand and Plan options and later confirmed the automation rules and requested this documentation. See [prompt references and approvals](01-Manual-Setup/README.md#prompt-references-and-approvals). |
+| Codex-generated contributions | Inspected the repository and Project, prepared nine issue drafts, waited for approval, rechecked for duplicates, created and configured issues #3–#11, verified the results and consolidated this evidence. |
+| Human contributions and decisions | Set up and linked the Project, configured its default repository, statuses and fields, created labels and milestones, opened issue #2 and reported Linux CLI checks. Approved the issue plan and the Simulation and Backend mappings, separated Understand and Plan, and reported configuring all four automation rules. |
+| Files created or modified | Updated `evidence/CODEX_EVIDENCE.md` and `evidence/01-Manual-Setup/README.md`. |
+| Verification commands | Repository and auth checks, paginated `gh api` reads, `gh project field-list`, GraphQL permission and field-type reads, and `gh project item-list`. See [commands and observed results](01-Manual-Setup/README.md#execution-environment-and-verification). |
+| Actual verification results | Each approved task ID matched exactly one issue title across open and closed states. All nine saved titles, bodies, labels, assignees, milestones and Project memberships passed verification. Readback confirmed 45 of 45 field values, including distinct Understand and Plan stages. See the [issue-by-issue matrix](01-Manual-Setup/README.md#approved-backlog-and-verified-project-values). |
+| Bugs or issues discovered | Initial Git checks ran outside the checkout. Restricted GitHub calls could not connect and the restricted auth status reported an invalid token. The first post-create duplicate check also matched task IDs mentioned in dependency sections. |
+| Corrections and improvements | Ran Git checks from the nested checkout, reran GitHub authentication and reads with network access, and verified uniqueness using the bracketed task ID at the start of issue titles. Issue creation and Project writes completed without retries. |
+| GitHub issue reference | [SF-SETUP-002 (#2)](https://github.com/Mahesh1325/scale_forge/issues/2), [Scale Forge Project #6](https://github.com/users/Mahesh1325/projects/6) and [Foundation & Architecture milestone](https://github.com/Mahesh1325/scale_forge/milestone/1). Issues #3–#11 are linked in the [verification matrix](01-Manual-Setup/README.md#approved-backlog-and-verified-project-values). |
+| Commit SHA | Not available for this documentation change. The observed pre-edit checkout revision was `69d858e363d961cccd29732df1d4bc10760cca4f`. |
+| Pull request reference | Not available |
+| Supporting evidence | [Manual setup and backlog verification](01-Manual-Setup/README.md#sf-setup-002--github-project-management-setup), [owner-confirmed automation](01-Manual-Setup/README.md#project-automation) and [prompt references](01-Manual-Setup/README.md#prompt-references-and-approvals). |
+| Known limitations | The owner confirmed the automation configuration. Independent workflow inspection and trigger tests are pending verification. The default repository setting and Linux CLI checks are also owner-reported. |
+| Completion status | Backlog creation and configuration verified. Automation configuration recorded from the owner. Documentation ready for human review. GitHub issue #2 was open at readback. |
