@@ -89,7 +89,7 @@ Installation commands, environment variables and deployment links will be added 
 
 ## Codex-assisted development
 
-ScaleForge is being developed for the GFG 30-Day Codex Challenge. The intended engineering workflow includes issue-based development, feature branches, pull requests, automated tests, review and documentation.
+ScaleForge is being developed for the GFG 30-Day Codex Challenge. The [development workflow](docs/development-workflow.md) covers issue branches, pull request review, validation, and merging.
 
 The Codex Evidence Pack will record actual development activities, including:
 
