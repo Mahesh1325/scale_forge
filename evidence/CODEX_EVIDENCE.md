@@ -133,3 +133,24 @@ The owner reported the squash merge and issue closure and asked Codex to verify 
 | Follow-up verification | After the approved revisions, all four Markdown files rendered, 19 IDs remained unique, all six success rows included a method and pass condition, and all 31 relative links and anchors resolved. Git whitespace checks passed for the two tracked edits and two new files. Documentation checks establish the quality of the brief. Product acceptance remains pending. |
 | Supporting evidence | [Requirements brief](../docs/requirements.md), [scenario sanity check](02-Understand/SF-UND-001.md#scenario-sanity-check). |
 | Completion status | Phase 5 requirements and MVP scope approved. Model-derived numeric expectations and product acceptance results remain pending Plan-stage work, implementation and testing. |
+
+### Phase 5 closure on 2026-12-07
+
+The owner approved the squash merge. `gh pr view 14` verified [PR #14](https://github.com/Mahesh1325/scale_forge/pull/14) merged into `main` at [`5921b0c9732c4a01142bfbb84d89ee9454703bd8`](https://github.com/Mahesh1325/scale_forge/commit/5921b0c9732c4a01142bfbb84d89ee9454703bd8). `gh issue view 4` showed CLOSED as COMPLETED, and `gh project item-list 6` confirmed Done. `git fetch --prune origin` removed the merged remote-tracking ref. Local `main` fast-forwarded to the squash commit. The squash commit had one parent and its tree matched the reviewed tip `326f332cb10ecf30a8ddfb473d30d12f6a0446b3`. After checking that no worktree still used the completed branch, Codex deleted that local branch.
+
+## SF-PLAN-001 — Design ScaleForge system architecture
+
+| Field | Record |
+| --- | --- |
+| Actual date and stage | 2026-12-07 (Asia/Kolkata), Plan, Phase 6 |
+| Objective | Define the component, execution, data and persistence boundaries that implement the approved MVP for [issue #5](https://github.com/Mahesh1325/scale_forge/issues/5). |
+| Codex interface, model and session | Codex desktop. Model and session reference not available. |
+| Original prompt and follow-up | See the [Plan-stage record](03-Plan/SF-PLAN-001.md#prompt-and-decisions) for the original request and the approval with safeguards. |
+| Human contributions and decisions | The owner approved the architecture with a pure TypeScript simulation core, seeded deterministic replay and typed worker safeguards. The owner authorized the squash merge subject to verification and approved scope. Detailed simulation mathematics and database schema remain in their own issues. |
+| Codex contributions | Designed the single Next.js deployment, typed graph, simulation and cost flow, and local persistence with a future Supabase adapter. Checked library choices against primary documentation and traced the storefront replay. Specified the core dependency boundary and replay invariants, plus typed worker messages, cancellation and stale-event handling. |
+| Files created or modified | `docs/architecture.md`, `evidence/03-Plan/SF-PLAN-001.md`, `evidence/README.md`, `evidence/CODEX_EVIDENCE.md`. |
+| Git and Project verification | `git switch -c` created `docs/SF-PLAN-001-system-architecture` from synchronized `main` at `5921b0c9732c4a01142bfbb84d89ee9454703bd8`. `gh project item-edit` moved issue #5 from Todo to In Progress. `gh project item-list 6` confirmed the saved status. |
+| Documentation verification | PowerShell `ConvertFrom-Markdown` rendered all four documents. A PowerShell link check resolved 36 relative links and anchors. Node.js and Mermaid 11.17.2 parsed the flowchart and sequence diagram using `mermaid.parse` with a temporary DOM emulator. The parser dependencies were installed outside the checkout after the restricted registry attempt failed. `git -c core.autocrlf=false diff --check` passed for tracked edits and the corresponding `--no-index --check` passed for both new files. Git status showed the four intended changes, with the branch tip still matching local and remote-tracking `main`. |
+| Supporting evidence | [Architecture proposal](../docs/architecture.md), [acceptance walkthrough](03-Plan/SF-PLAN-001.md#acceptance-walkthrough). |
+| Approval follow-up verification | After the safeguard edits, all four Markdown documents rendered, 36 relative links and anchors resolved, both Mermaid diagrams parsed, and Git whitespace checks passed. The work remained within the four intended documentation files. |
+| Completion status | Architecture approved with the engineering safeguards. Product behavior, performance and deployment checks remain pending implementation. |
