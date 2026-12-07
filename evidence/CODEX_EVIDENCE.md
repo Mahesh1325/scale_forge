@@ -154,3 +154,23 @@ The owner approved the squash merge. `gh pr view 14` verified [PR #14](https://g
 | Supporting evidence | [Architecture proposal](../docs/architecture.md), [acceptance walkthrough](03-Plan/SF-PLAN-001.md#acceptance-walkthrough). |
 | Approval follow-up verification | After the safeguard edits, all four Markdown documents rendered, 36 relative links and anchors resolved, both Mermaid diagrams parsed, and Git whitespace checks passed. The work remained within the four intended documentation files. |
 | Completion status | Architecture approved with the engineering safeguards. Product behavior, performance and deployment checks remain pending implementation. |
+
+### Phase 6 closure on 2026-12-07
+
+Codex verified [PR #15](https://github.com/Mahesh1325/scale_forge/pull/15) targeted `main`, linked issue #5 for closure, and contained the four approved documentation files at `5c82aeddc94dfe72245427ad8e1881ddbd11c322`. With the owner's conditional authorization and checks passing, Codex squash merged it. `gh pr view 15` verified the squash commit [`12e46ff4c911c4a7e6633c321de9d430a14ffda2`](https://github.com/Mahesh1325/scale_forge/commit/12e46ff4c911c4a7e6633c321de9d430a14ffda2). `gh issue view 5` reported CLOSED as COMPLETED and Project #6 returned Done. `git fetch --prune origin` removed the merged remote-tracking branch. Codex fast-forwarded local `main`, verified the squash and reviewed commit trees matched, and deleted the completed local branch after checking the worktrees.
+
+## SF-PLAN-004 — Prepare AGENTS.md and engineering guidelines
+
+| Field | Record |
+| --- | --- |
+| Actual date and stage | 2026-12-07 (Asia/Kolkata), Plan, Phase 7 |
+| Objective | Document repository guidance and approval boundaries for contributors and Codex under [issue #8](https://github.com/Mahesh1325/scale_forge/issues/8). |
+| Codex interface, model and session | Codex desktop. Model and session reference not available. |
+| Original prompt | See the [Plan-stage record](03-Plan/SF-PLAN-004.md) for the request and review decisions. |
+| Human contributions and decisions | The owner specified guide coverage, approved the Phase 6 architecture safeguards, and authorized a Phase 7 commit, push and pull request. Phase 7 merge approval is pending. |
+| Codex contributions | Drafted a root guide linking the approved documents. Mapped instructions to the repository baseline, separated planned checks from current checks, and documented sensitive-operation approval boundaries. |
+| Files created or modified | `AGENTS.md`, `evidence/03-Plan/SF-PLAN-004.md`, `evidence/README.md`, `evidence/CODEX_EVIDENCE.md`. |
+| Git and Project verification | Created `docs/SF-PLAN-004-engineering-guidelines` from synchronized `main` at `12e46ff4c911c4a7e6633c321de9d430a14ffda2`. `gh project item-edit` moved issue #8 from Todo to In Progress. A separate `gh project item-list 6` read confirmed the saved status. |
+| Documentation verification | `git ls-tree -r --name-only HEAD` confirmed six referenced baseline paths and the absence of an application package manifest. Both documented Git diff commands ran, and `pnpm.cmd --version` returned 12.26.0. PowerShell `ConvertFrom-Markdown` rendered all four affected files and the link check resolved 46 relative links and anchors. Scoped Git whitespace checks passed for both tracked edits and both new files. Application scripts remain for the scaffold. |
+| Supporting evidence | [Root guide](../AGENTS.md) and [Plan-stage record](03-Plan/SF-PLAN-004.md). |
+| Completion status | Contributor guidance prepared for owner review; application checks are planned for the scaffold and implementation. |
