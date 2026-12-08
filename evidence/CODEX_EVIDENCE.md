@@ -174,3 +174,18 @@ Codex verified [PR #15](https://github.com/Mahesh1325/scale_forge/pull/15) targe
 | Documentation verification | `git ls-tree -r --name-only HEAD` confirmed six referenced baseline paths and the absence of an application package manifest. Both documented Git diff commands ran, and `pnpm.cmd --version` returned 12.26.0. PowerShell `ConvertFrom-Markdown` rendered all four affected files and the link check resolved 46 relative links and anchors. Scoped Git whitespace checks passed for both tracked edits and both new files. Application scripts remain for the scaffold. |
 | Supporting evidence | [Root guide](../AGENTS.md) and [Plan-stage record](03-Plan/SF-PLAN-004.md). |
 | Completion status | Contributor guidance prepared for owner review; application checks are planned for the scaffold and implementation. |
+
+## SF-PLAN-002 — Design simulation engine and mathematical models
+
+| Field | Record |
+| --- | --- |
+| Actual date and stage | 2026-12-08 (Asia/Kolkata), Plan, Day 2 Phase 8 |
+| Objective and prompt | Day 2 Phase 8 prompt in the Codex conversation, “Simulation Engine Mathematical Models.” It requests deterministic load, queue, latency, routing, failure, cost and reference models under [issue #6](https://github.com/Mahesh1325/scale_forge/issues/6). |
+| Codex interface, model and session | Codex with IDE context. Specific model and session reference unavailable. |
+| Owner decisions | Retain the approved MVP scope, define a browser-runnable deterministic simulation and verify the math locally. Authorize a focused feature branch, commit, push and PR for #6. Merge is subject to the repository's owner approval workflow. |
+| Codex contributions | Specified 100 ms default ticks, service-first queues, logical request conservation, modeled p95, outage/drop semantics, and versioned USD estimates. Compared event scheduling, analytical and aggregate-flow alternatives. Derived numerical expectations for normal, saturated and failed storefront windows and changed rate inputs. |
+| Baseline and GitHub | `git fetch origin main --prune` and `git rev-parse HEAD origin/main FETCH_HEAD` confirmed `2df59137803e7743e8fb3d9bd4335801a31939e5`; checkout started clean. Created `docs/SF-PLAN-002-simulation-mathematical-models`. `gh issue view 6` confirmed it was open and Project #6 listed Todo at baseline. |
+| Math verification | `node --check evidence/03-Plan/SF-PLAN-002-reference.mjs` passed with Node.js v24.19.0. `node evidence/03-Plan/SF-PLAN-002-reference.mjs` verified 27 named numerical vectors, including 125 fractional queue invariant cases and three identical reference replays. |
+| Documentation verification | `git diff --check` passed. A temporary Node.js and Markdown-it 14.1.0 check rendered six changed Markdown files and resolved 59 relative links and anchors. The diff contained no Mermaid changes. Application, browser and deployment checks remain for implementation. |
+| Supporting evidence | [Mathematical specification](../docs/simulation-models.md), [reference vectors and storefront targets](03-Plan/SF-PLAN-002.md), and [executable reference](03-Plan/SF-PLAN-002-reference.mjs). |
+| Remaining verification | Verify cross-runtime replay, performance, browser persistence and the deployed storefront after implementation. The squash SHA and Project closure status depend on a later merge. |
