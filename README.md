@@ -73,11 +73,11 @@ The [product requirements](docs/requirements.md) define the MVP, the [system arc
 
 ## Development status
 
-This project is in the initial setup and planning stage. The capabilities above are development objectives, not a list of implemented or tested features.
+The landing page and simulator workspace are available locally. The workspace includes a read-only architecture preview and an interactive node-library inspector. Simulation, cost estimation and AI assistance are planned.
 
 | Milestone | Status |
 | --- | --- |
-| Repository and local environment setup | In progress / verification pending |
+| Repository and local application scaffold | Implemented |
 | Architecture and simulation model design | Architecture approved and model specification documented |
 | Visual architecture canvas | Planned |
 | Live load and failure simulation | Planned |
@@ -85,7 +85,18 @@ This project is in the initial setup and planning stage. The capabilities above 
 | Testing, security and quality review | Planned |
 | Live deployment and demonstration | Planned |
 
-Installation commands, environment variables and deployment links will be added when the corresponding implementation is available.
+## Run locally
+
+Use Node.js 24 and pnpm 12.26.0. From the repository root:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev
+```
+
+Open http://localhost:3000 and choose **Launch Simulator** to visit `/simulator`. Both routes work without credentials. Run `pnpm run lint`, `pnpm run typecheck` and `pnpm run build` to verify the scaffold. On Windows PowerShell, use `pnpm.cmd` if execution policy blocks the script shim.
+
+The blank public Supabase variables in [.env.example](.env.example) are reserved for Task 11. That task covers JWT authentication, PostgREST, runtime document decoding, end-to-end adapter tests and Vercel environment configuration and deployment.
 
 ## Codex-assisted development
 
