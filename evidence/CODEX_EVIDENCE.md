@@ -196,3 +196,7 @@ Codex verified [PR #15](https://github.com/Mahesh1325/scale_forge/pull/15) targe
 On 2026-12-09 the owner requested executable migrations, TypeScript contracts and role-based verification in the Task 09 Codex attachment for [issue #7](https://github.com/Mahesh1325/scale_forge/issues/7), and authorized squash merge after validation. Codex implemented the [schema, ER diagram and save/load example](../docs/database-schema.md), [domain contracts](../domain/models.ts) and [database tests](../supabase/tests/design-history.mjs) from main at `ff0441b3bca945718df7a363b155e698807f9da5`. Session identifier unavailable.
 
 With temporary Node tooling, `node supabase/tests/design-history.mjs` passed against fresh PGlite PostgreSQL with simulated Auth claims, two authenticated identities and the anonymous role. It exercised persistence, constraints, immutability, fractional and nullable metrics, replay, terminal run uniqueness, deletion and cross-owner isolation. `tsc --noEmit --strict --target ES2022 domain/models.ts` passed. Task 11 still needs Supabase JWT, PostgREST and adapter integration verification.
+
+## SF-BUILD-001 — Initialize the workbench
+
+On 2026-12-09 the owner authorized implementation and a PR for [issue #9](https://github.com/Mahesh1325/scale_forge/issues/9). Codex built the root application, landing and workspace routes. The [Build record](04-Build/SF-BUILD-001.md) documents the prompt, implementation decisions and verification.
