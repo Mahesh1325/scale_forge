@@ -69,7 +69,7 @@ flowchart TD
     F --> A
 ```
 
-The remaining technology choices, data model, deployment configuration and simulation formulas will be finalized during architecture planning.
+The [product requirements](docs/requirements.md) define the MVP, the [system architecture](docs/architecture.md) defines its boundaries, and the [simulation engine specification](docs/simulation-models.md) defines its formulas and replay behavior.
 
 ## Development status
 
@@ -78,7 +78,7 @@ This project is in the initial setup and planning stage. The capabilities above 
 | Milestone | Status |
 | --- | --- |
 | Repository and local environment setup | In progress / verification pending |
-| Architecture and simulation model design | Planned |
+| Architecture and simulation model design | Architecture approved and model specification documented |
 | Visual architecture canvas | Planned |
 | Live load and failure simulation | Planned |
 | Cost estimation | Planned |

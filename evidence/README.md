@@ -12,7 +12,7 @@ The paths below are relative to `evidence/`. Later-stage directories are present
 | --- | --- |
 | [`01-Manual-Setup/`](01-Manual-Setup/README.md) | Consolidated setup record, tool versions and repository checks |
 | [`02-Understand/`](02-Understand/SF-UND-001.md) | Problem definition, intended users, requirements and success criteria |
-| `03-Plan/` | [System architecture](03-Plan/SF-PLAN-001.md) and [engineering guidelines](03-Plan/SF-PLAN-004.md) |
+| `03-Plan/` | [System architecture](03-Plan/SF-PLAN-001.md), [simulation model verification](03-Plan/SF-PLAN-002.md) and [engineering guidelines](03-Plan/SF-PLAN-004.md) |
 | `04-Build/` | Implementation changes, Codex iterations and design trade-offs |
 | `05-Test/` | Test commands, observed results and reproducible benchmark scenarios |
 | `06-Review/` | Review findings, bug reproductions, fixes and re-verification |
