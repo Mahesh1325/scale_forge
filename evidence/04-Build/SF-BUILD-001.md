@@ -9,6 +9,8 @@ The owner's December 9 Task 10 prompt requested a root Next.js scaffold, respons
 
 ## Verification
 
+[PR #19](https://github.com/Mahesh1325/scale_forge/pull/19) targets main with `Closes #9`.
+
 - Node 24.19.0 and pnpm 12.26.0. `pnpm.cmd install` resolved Next.js 16.5.1 and React 19.3.1. A fresh export of the staged checkout ran `pnpm.cmd install --frozen-lockfile --store-dir D:/.pnpm-store` and `pnpm.cmd run build` successfully. pnpm reported the ESLint 9.39.5 deprecation.
 - `pnpm.cmd run lint`, `pnpm.cmd run typecheck` and `pnpm.cmd run build` passed. Next.js generated static pages for both application routes. TypeScript included the existing domain models.
 - `pnpm.cmd run dev --hostname 127.0.0.1 --port 3000` served the app. A temporary Playwright driver ran installed Chrome 158.0.8127.107 at 1440 and 390 px. Both routes returned HTTP 200, navigation worked in both directions, selecting Redis updated the inspector, the Run control was disabled and neither viewport overflowed horizontally. The completed run recorded zero console or page errors.
