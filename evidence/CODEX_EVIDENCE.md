@@ -190,3 +190,9 @@ Codex verified [PR #15](https://github.com/Mahesh1325/scale_forge/pull/15) targe
 | Supporting evidence | [Mathematical specification](../docs/simulation-models.md), [reference vectors and storefront targets](03-Plan/SF-PLAN-002.md), and [executable reference](03-Plan/SF-PLAN-002-reference.mjs). |
 | Pull request | [PR #17](https://github.com/Mahesh1325/scale_forge/pull/17) opened against `main` with `Closes #6` after the staged whitespace check passed. Owner review and squash merge remain pending. |
 | Remaining verification | Verify cross-runtime replay, performance, browser persistence and the deployed storefront after implementation. The squash SHA and Project closure status depend on a later merge. |
+
+## SF-PLAN-003 — Database schema and data models
+
+On 2026-12-09 the owner requested executable migrations, TypeScript contracts and role-based verification in the Task 09 Codex attachment for [issue #7](https://github.com/Mahesh1325/scale_forge/issues/7), and authorized squash merge after validation. Codex implemented the [schema, ER diagram and save/load example](../docs/database-schema.md), [domain contracts](../domain/models.ts) and [database tests](../supabase/tests/design-history.mjs) from main at `ff0441b3bca945718df7a363b155e698807f9da5`. Session identifier unavailable.
+
+With temporary Node tooling, `node supabase/tests/design-history.mjs` passed against fresh PGlite PostgreSQL with simulated Auth claims, two authenticated identities and the anonymous role. It exercised persistence, constraints, immutability, fractional and nullable metrics, replay, terminal run uniqueness, deletion and cross-owner isolation. `tsc --noEmit --strict --target ES2022 domain/models.ts` passed. Task 11 still needs Supabase JWT, PostgREST and adapter integration verification.
