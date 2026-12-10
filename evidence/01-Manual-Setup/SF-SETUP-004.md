@@ -18,3 +18,13 @@ The browser client uses email/password authentication and user-scoped PostgREST 
 - The authenticated Supabase CLI linked the owner-supplied project ref `iiywhlvazlpqvoocidry`. The CLI identifies the project as Scale Forge and the linked database environment as production. The owner described its intended use as development.
 - `supabase migration list --linked` showed both local migrations pending. `supabase db push --remote --dry-run` listed only `202612090001_design_history.sql` and `202612100001_create_design.sql`. A read-only PostgreSQL catalog query found zero conflicting relations or functions. The public REST endpoint answered HTTP 401 without credentials. Hosted migration execution and authenticated adapter verification are pending.
 - The deployment comment from Vercel on PR #20 contains the supplied project ID `prj_cTKVLDAJDlJs3F1IEKicVnXBpQJZ`. Its dashboard URL identifies the project slug as `scale-forge` under a different team slug than the supplied scope. The preview template endpoint redirected to Vercel SSO. This verifies the repository-to-project connection; it does not verify preview-to-database connectivity.
+
+### Hosted migration and verification
+
+Both owner-authorized migrations were applied to the confirmed primary database of development project `iiywhlvazlpqvoocidry`. The guarded dry run matched only `202612090001_design_history.sql` and `202612100001_create_design.sql`. Remote history subsequently matched both local versions.
+
+A read-only catalog check verified four RLS-enabled tables, the owner-scoped policies, validated primary/foreign keys and check constraints, the run-version index, and security-invoker RPC execution granted to authenticated clients and denied to anonymous clients. With the saved publishable configuration, hosted PostgREST returned both starter templates (HTTP 200) and denied anonymous architecture reads (HTTP 401, SQLSTATE 42501).
+
+Lint, strict type checking, all 10 document tests, the PGlite integration suite and the production build passed. `pnpm audit --prod --audit-level high` reported no known vulnerabilities. Both local environment filenames are ignored; only the placeholder example is tracked. The full hosted test runner stopped at configuration validation because the test identities file was missing at the expected path. Live two-user JWT isolation and persistence remain pending.
+
+Vercel metadata matched the supplied project ID. The protected preview redirected to Vercel SSO (HTTP 302); an authenticated preview session was unavailable. The PR remains a draft pending hosted verification.
