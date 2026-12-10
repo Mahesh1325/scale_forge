@@ -8,6 +8,10 @@
   --line: #30403e;
   --panel: #13201f;
 }
+.account { max-width: 48rem; margin-block: 1.5rem; }
+.account form, .account label { display: grid; gap: .5rem; margin-block: 1rem; }
+.account input, .account textarea { width: 100%; border: 1px solid var(--line); padding: .65rem; background: var(--panel); }
+.account button { padding: .55rem .9rem; border: 1px solid var(--line); border-radius: 5px; margin-right: .4rem; cursor: pointer; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #0c1414; color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; }
 .frame { width: min(1180px, 90%); margin-inline: auto; }

@@ -200,3 +200,7 @@ With temporary Node tooling, `node supabase/tests/design-history.mjs` passed aga
 ## SF-BUILD-001 — Initialize the workbench
 
 On 2026-12-09 the owner authorized implementation and a PR for [issue #9](https://github.com/Mahesh1325/scale_forge/issues/9). Codex built the root application, landing and workspace routes. The [Build record](04-Build/SF-BUILD-001.md) documents the prompt, implementation decisions and verification.
+
+## SF-SETUP-004 — Configure Supabase and Vercel
+
+On 2026-12-10 the owner reported completing the cloud project connections and requested implementation under [issue #10](https://github.com/Mahesh1325/scale_forge/issues/10). The [Operations record](01-Manual-Setup/SF-SETUP-004.md) identifies the account-backed adapter, runtime checks, migration, actual local verification and outstanding hosted evidence.

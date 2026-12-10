@@ -1,0 +1,14 @@
+# SF-SETUP-004 — Account storage and preview integration
+
+December 10, 2026, Manual Setup / Operations. The Task 11 attachment and owner preparation update request reusing the existing Supabase and Vercel projects. The owner reported completing their dashboard connection. Codex (GPT-6.2 Astra, IDE context; reasoning effort and session ID unavailable) started from `ae09f229a00fd85fd45f2e22370064e1bd9788bd` on `feat/SF-SETUP-004-hosted-persistence` for [issue #10](https://github.com/Mahesh1325/scale_forge/issues/10).
+
+The browser client uses email/password authentication and user-scoped PostgREST access. The public server endpoint creates a stateless client for template reads. The append-only adapter stores normalized inputs and results, checks returned documents, and uses a security-invoker SQL function for atomic design creation. Public routes and the simulation domain work without Supabase configuration. Setup, opt-in hosted tests and deployment settings are in the [README](../../README.md#account-storage-and-deployment).
+
+| Check | Observed outcome |
+| --- | --- |
+| `node --test supabase/tests/documents.mjs` | 10 local tests passed, covering malformed documents, version and graph checks, and missing or invalid public configuration. |
+| `node supabase/tests/design-history.mjs` with temporary PGlite module | Both migrations applied in an isolated database. Existing ownership and immutability tests passed along with new anonymous RPC denial, authenticated atomic save and rollback checks. Database claims were simulated. |
+| `pnpm.cmd run lint`, `pnpm.cmd run typecheck`, `pnpm.cmd run build` | Passed after correcting an initial lint finding in the auth subscription. |
+| `pnpm.cmd run start --hostname 127.0.0.1 --port 3011` with temporary Playwright/Chrome driver | Local production smoke passed for /, /simulator and /designs (HTTP 200), zero console or page errors. /api/templates returned HTTP 503 with unconfigured status. |
+| Hosted Supabase | No local target link, public environment or confirmed test identities available during local verification. Hosted migration, JWT, PostgREST, adapter checks and corresponding screenshots pending. |
+| Deployment | Owner reported Vercel Git connection. Baseline GitHub deployment lookup returned no records. Production verification follows revision-specific approval and merge. |
