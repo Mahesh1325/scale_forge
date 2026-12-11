@@ -208,3 +208,5 @@ On 2026-12-10 the owner reported completing the cloud project connections and re
 On 2026-12-11 the hosted two-user Auth, RLS and persistence suite passed. The operations record includes the results and the pending protected-preview check.
 
 The owner verified both starter templates on the protected preview. The operations record also documents the run-retry correction and final security checks.
+
+Phase 1 closed at 11/11 roadmap tasks after owner production verification. The [operations record](01-Manual-Setup/SF-SETUP-004.md) includes the production endpoint, squash SHA and verified GitHub closure.
