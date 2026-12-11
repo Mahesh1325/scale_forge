@@ -67,7 +67,10 @@ export const inputSchema = z.object({schemaVersion:z.literal(1),engineVersion:z.
 
 const metrics=z.object({nodeId:id,offeredOps:mass,admittedOps:mass,processedOps:mass,rejectedOps:mass,lostOps:mass,backlogOps:mass,
   queueGrowthOps:z.number(),serviceBudgetOps:mass,utilization:ratio,offeredRatio:mass.nullable(),queueTailMs:mass.nullable(),
-  stageStatus:z.enum(['available','degraded','outage','zeroCapacity']),reasonCounts:z.record(id,mass)})
+  stageStatus:z.enum(['available','degraded','outage','zeroCapacity']),
+  // JSONB can reorder map keys. Normalize this open-ended map on both sides of run replay.
+  reasonCounts:z.record(id,mass).transform(counts =>
+    Object.fromEntries(Object.keys(counts).sort().map(reason => [reason, counts[reason]])))})
 const system=z.object({offered:mass,succeeded:mass,failed:mass,pendingAtEnd:mass,acknowledged:mass,asyncCompleted:mass,asyncLost:mass,
   asyncPendingAtEnd:mass,successfulPerSecond:mass,latency:z.discriminatedUnion('status',[
     z.object({status:z.literal('modeled'),covered:mass,meanMs:mass,p95Ms:mass}),

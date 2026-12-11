@@ -206,3 +206,5 @@ On 2026-12-09 the owner authorized implementation and a PR for [issue #9](https:
 On 2026-12-10 the owner reported completing the cloud project connections and requested implementation under [issue #10](https://github.com/Mahesh1325/scale_forge/issues/10). The [Operations record](01-Manual-Setup/SF-SETUP-004.md) identifies the account-backed adapter, runtime checks, migration, actual local verification and outstanding hosted evidence.
 
 On 2026-12-11 the hosted two-user Auth, RLS and persistence suite passed. The operations record includes the results and the pending protected-preview check.
+
+The owner verified both starter templates on the protected preview. The operations record also documents the run-retry correction and final security checks.

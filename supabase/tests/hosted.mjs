@@ -40,9 +40,13 @@ async function verify() {
     const result={summary:{offered:0,succeeded:0,failed:0,pendingAtEnd:0,acknowledged:0,asyncCompleted:0,asyncLost:0,asyncPendingAtEnd:0,successfulPerSecond:0,
       latency:{status:'noSuccesses',covered:0,meanMs:null,p95Ms:null}},samples:[],nodeSummaries:[],events:[],bottlenecks:[],
       cost:{currency:'USD',status:'incomplete',catalogVersion:'unpriced-v1',lines:[],missingRateKeys:['fixture'],horizonCents:null,projectedHourlyCents:null,projectedMonthlyCents:null,costPerSuccessUsd:null,costPerSuccessStatus:'incomplete'}}
+    result.nodeSummaries.push({nodeId:input.graph.ingressNodeId,offeredOps:0,admittedOps:0,processedOps:0,
+      rejectedOps:0,lostOps:0,backlogOps:0,queueGrowthOps:0,serviceBudgetOps:1,utilization:0,
+      offeredRatio:0,queueTailMs:0,stageStatus:'available',reasonCounts:{overloaded:0,idle:0}})
     await owner.saveRun(run,id,1,result)
     await owner.saveRun(run,id,1,result)
     assert.deepEqual((await owner.loadRun(run)).result,result)
+    await assert.rejects(owner.saveRun(run,id,1,{...result,nodeSummaries:[]}),{code:'23505'})
     await assert.rejects(other.loadRun(run),{code:'PGRST116'})
   } finally {
     try {if(created) await a.from('architectures').delete().eq('id',id).throwOnError()}

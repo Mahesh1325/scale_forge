@@ -36,3 +36,11 @@ Corrected the local test filename and aligned its variable names with the runner
 `node --env-file=.env.local --env-file=.env.test.local supabase/tests/hosted.mjs` exited 0. Two distinct users signed in. Anonymous template reads succeeded, anonymous architecture reads and an invalid password were denied, and the second user could neither see the owner's private design and run nor append a revision. The suite verified immutable revisions, owner history reads, repeat run saves, result decoding and fixture cleanup. No migrations ran during this check.
 
 The Vercel deployment check on the previously pushed head succeeded. An unauthenticated GET of the branch preview's `/api/templates` returned HTTP 302. Authenticated preview-to-database connectivity remains pending owner verification in a signed-in Vercel session.
+
+### Final review and protected preview
+
+On December 11 the owner confirmed the Preview variables were saved for the feature branch and redeployed it. In an authorized preview session the owner observed HTTP 200 from `/api/templates` with both `replicated-api` and `single-api`. GitHub reported successful Vercel checks at `c107c87`. This is manual endpoint evidence on that deployment.
+
+Review found that JSONB key ordering could cause an identical run-save retry to fail. The decoder now orders the keys in the per-node reason counters before comparing run documents. The expanded hosted test saved a result with multiple counters twice, rejected a conflicting retry, and confirmed isolation and cleanup. The hosted runner exited 0. No migration or permission change was required.
+
+`pnpm run lint`, `pnpm run typecheck`, `pnpm run build`, and all 10 tests in `node --test supabase/tests/documents.mjs` passed. `pnpm audit --prod --audit-level high` reported no known vulnerabilities. A value-suppressed scan of the five PR commits and working diff found no configured keys, test credentials or matching private-key/token patterns. Git ignores both local environment files. The tracked example contains only empty settings. Production deployment remains subject to owner approval.
