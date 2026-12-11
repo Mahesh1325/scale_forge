@@ -28,3 +28,11 @@ A read-only catalog check verified four RLS-enabled tables, the owner-scoped pol
 Lint, strict type checking, all 10 document tests, the PGlite integration suite and the production build passed. `pnpm audit --prod --audit-level high` reported no known vulnerabilities. Both local environment filenames are ignored; only the placeholder example is tracked. The full hosted test runner stopped at configuration validation because the test identities file was missing at the expected path. Live two-user JWT isolation and persistence remain pending.
 
 Vercel metadata matched the supplied project ID. The protected preview redirected to Vercel SSO (HTTP 302); an authenticated preview session was unavailable. The PR remains a draft pending hosted verification.
+
+### Hosted two-user verification on December 11
+
+Corrected the local test filename and aligned its variable names with the runner. The configured project reference matched the approved development target. Git ignored both environment files and tracked neither.
+
+`node --env-file=.env.local --env-file=.env.test.local supabase/tests/hosted.mjs` exited 0. Two distinct users signed in. Anonymous template reads succeeded, anonymous architecture reads and an invalid password were denied, and the second user could neither see the owner's private design and run nor append a revision. The suite verified immutable revisions, owner history reads, repeat run saves, result decoding and fixture cleanup. No migrations ran during this check.
+
+The Vercel deployment check on the previously pushed head succeeded. An unauthenticated GET of the branch preview's `/api/templates` returned HTTP 302. Authenticated preview-to-database connectivity remains pending owner verification in a signed-in Vercel session.
