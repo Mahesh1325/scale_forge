@@ -96,7 +96,15 @@ pnpm run dev
 
 Open http://localhost:3000 and choose **Launch Simulator** to visit `/simulator`. Both routes work without credentials. Run `pnpm run lint`, `pnpm run typecheck` and `pnpm run build` to verify the scaffold. On Windows PowerShell, use `pnpm.cmd` if execution policy blocks the script shim.
 
-The blank public Supabase variables in [.env.example](.env.example) are reserved for Task 11. That task covers JWT authentication, PostgREST, runtime document decoding, end-to-end adapter tests and Vercel environment configuration and deployment.
+### Account storage and deployment
+
+Public routes work without configuration. To enable account storage, copy [.env.example](.env.example) to ignored `.env.local`. In the intended Supabase development project's **Connect** dialog, copy the project URL and publishable key to the corresponding variables. Restart Next.js. At `/designs`, sign in with an existing confirmed email/password user, choose **Use storefront starter**, save and reopen a design. Editing and saving an open design appends a revision. Anonymous template reads are available at `/api/templates`; HTTP 503 indicates missing configuration or an unavailable service.
+
+Match the project's reference in Dashboard → Project Settings → General to the owner-approved development target. With the Supabase CLI authenticated locally, use `supabase link --project-ref <approved-ref>`, inspect `supabase migration list --linked` and `supabase db push --linked --dry-run`. Apply with `supabase db push --linked` only if the pending versions match the checked-in migrations and the target is confirmed. Reconcile any preexisting schema/history discrepancy before proceeding. The second migration atomically creates a design and its first revision under the caller's RLS identity.
+
+In the existing Vercel project, verify Settings → Git points to `Mahesh1325/scale_forge`, production branch `main`, and Settings → Build and Deployment uses Node 24 and repository root. The repository selects Next.js and the pinned pnpm via Corepack. Set `ENABLE_EXPERIMENTAL_COREPACK=1` and the two public variables in Settings → Environment Variables for **Preview**, using the approved development database. Configure **Production** separately with its approved target before an authorized merge. Rebuild the preview after environment changes. A Git push should produce a deployment tied to the PR commit. Verify `/`, `/simulator`, `/designs` and `/api/templates` on that deployment.
+
+Run `node --test supabase/tests/documents.mjs` for local decoding checks. For hosted verification, configure two distinct, confirmed, disposable email/password accounts in Supabase Authentication → Users. In ignored `.env.test.local`, set `SF_TEST_PROJECT_REF`, `SF_TEST_A_EMAIL`, `SF_TEST_A_PASSWORD`, `SF_TEST_B_EMAIL` and `SF_TEST_B_PASSWORD`. Run `node --env-file=.env.local --env-file=.env.test.local supabase/tests/hosted.mjs`. The suite checks the project reference, uses ordinary JWT sessions, and deletes its own generated design and linked fixture history. Keep credentials and session data out of evidence.
 
 ## Codex-assisted development
 

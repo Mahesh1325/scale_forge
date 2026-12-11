@@ -10,23 +10,25 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app components features domain",
+    "lint": "eslint app components features domain persistence",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
-    "postcss": "^8",
     "eslint": "^9",
     "eslint-config-next": "^16",
+    "postcss": "^8",
+    "tailwindcss": "^4",
     "typescript": "~5.9.3"
   }
 }

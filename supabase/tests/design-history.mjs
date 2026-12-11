@@ -28,6 +28,7 @@ await db.exec(`
 `)
 await query('insert into auth.users values ($1), ($2)', [alice, bob])
 await db.exec(await readFile(new URL('../migrations/202612090001_design_history.sql', import.meta.url), 'utf8'))
+await db.exec(await readFile(new URL('../migrations/202612100001_create_design.sql', import.meta.url), 'utf8'))
 await db.exec('set role anon')
 assert.equal(await value('select count(*) from starter_templates'), 2)
 for (const table of ['architectures','architecture_versions','simulation_runs']) {
@@ -35,6 +36,7 @@ for (const table of ['architectures','architecture_versions','simulation_runs'])
 }
 await denied("insert into architectures(name) values ('anonymous')")
 await denied("delete from starter_templates")
+await denied("select public.create_design($1,'fixture','{}')",[design])
 await identity(alice)
 await query('insert into architectures(id,name) values ($1,$2)', [design, 'Shop'])
 const graph = await value("select graph from starter_templates where slug='single-api'")
@@ -45,6 +47,12 @@ const save = `insert into architecture_versions
   (architecture_id,revision,schema_version,engine_version,step_ms,duration_ms,seed,graph,traffic,failures,settings,pricing)
   values ($1,$2,1,'aggregate-flow-v1',$3,100,42,$4,$5,'[]',$6,$7)`
 const args = [design,1,100,JSON.stringify(graph),JSON.stringify(traffic),JSON.stringify(settings),JSON.stringify(pricing)]
+const atomicId=crypto.randomUUID()
+await denied("select public.create_design($1,'fixture','{}')",[atomicId],'23502')
+assert.equal(await value('select count(*) from architectures where id=$1',[atomicId]),0)
+await query("select public.create_design($1,'fixture',$2)",[atomicId,JSON.stringify({schema_version:1,engine_version:'aggregate-flow-v1',step_ms:100,duration_ms:100,seed:42,graph,traffic,settings,pricing,failures:[]})])
+assert.equal(await value('select count(*) from architecture_versions where architecture_id=$1',[atomicId]),1)
+await query('delete from architectures where id=$1',[atomicId])
 await query(save,args)
 await denied(save,args,'23505')
 await denied(save,[design,2,0,...args.slice(3)],'23514')
