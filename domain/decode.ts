@@ -41,6 +41,7 @@ export const graphSchema = z.object({ingressNodeId:id,nodes:z.array(node).min(1)
   }
   return visit(g.ingressNodeId) && done.size===nodes.size
 }, 'Invalid topology') satisfies z.ZodType<Graph>
+export const templateSchema = z.object({slug: z.string(), schema_version: z.literal(1), graph: graphSchema})
 const segment = z.object({startMs:ms,endMs:ms,startRps:mass.max(1e6),endRps:mass.max(1e6)}).refine(s=>s.endMs>s.startMs)
 const segments = z.array(segment).max(1024).refine(a=>a.every((s,i)=>i===0 || a[i-1].endMs<=s.startMs))
 const decimal = z.string().regex(/^\d+(\.\d+)?$/)

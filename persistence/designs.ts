@@ -1,9 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import { graphSchema, inputSchema, resultSchema } from '../domain/decode.ts'
+import { templateSchema, inputSchema, resultSchema } from '../domain/decode.ts'
 import type { RunInput, RunResult } from '../domain/models.ts'
 
-const template=z.object({slug:z.string(),schema_version:z.literal(1),graph:graphSchema})
 const design=z.object({id:z.uuid(),name:z.string(),created_at:z.string()})
 function columns(input:RunInput) {
   const v=inputSchema.parse(input)
@@ -15,11 +14,11 @@ export function designRepository(client:SupabaseClient) {
   return {
     async templates() {
       const {data}=await client.from('starter_templates').select('slug,schema_version,graph').order('slug').throwOnError()
-      return template.array().parse(data)
+      return templateSchema.array().parse(data)
     },
     async template(slug:string) {
       const {data}=await client.from('starter_templates').select('slug,schema_version,graph').eq('slug',slug).single().throwOnError()
-      return template.parse(data)
+      return templateSchema.parse(data)
     },
     async list() {
       const {data}=await client.from('architectures').select('id,name,created_at').order('created_at',{ascending:false}).throwOnError()

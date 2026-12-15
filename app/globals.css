@@ -55,6 +55,15 @@ footer span { font-weight: normal; color: var(--muted); }
 .bench h2 { margin-bottom: 15px; color: #c6d9d2; }
 .canvas { border-inline: 1px solid var(--line); background: #101918; }
 .canvas p { margin-top: 10px; font-size: 13px; }
+.starter-flow { height: 360px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.starter-flow .react-flow {
+  --xy-background-color: #101918;
+  --xy-node-background-color: #1a302c;
+  --xy-node-color: var(--ink);
+  --xy-node-border: 1px solid #689487;
+  --xy-edge-stroke: #8ceac6;
+  --xy-edge-stroke-width: 2;
+}
 .library { display: grid; gap: 6px; }
 .library button { cursor: pointer; border: 1px solid transparent; border-radius: 5px; padding: 8px; text-align: left; font-size: 14px; }
 .library button[aria-pressed=true] { color: var(--mint); border-color: #42665b; background: #213b32; }
