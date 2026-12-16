@@ -11,6 +11,7 @@ import { connectNodes, makeNode, removeEdge, removeNode, setIngress, validateDra
 import { InfrastructureCanvas, infrastructureDragType } from './infrastructure-canvas'
 import { NodeInspector } from './node-inspector'
 import { prepareRunInput } from './run-input'
+import { SimulationPanel } from './simulation-panel'
 import { templateNames, useStarterTemplates, type TemplateId } from './starter-canvas'
 
 const library = {
@@ -59,17 +60,20 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   const [templateId, setTemplateId] = useState<TemplateId>('single-api')
   const [status, setStatus] = useState('')
   const [prepared, setPrepared] = useState<RunInput | null>(null)
+  const [revision, setRevision] = useState(0)
   const graph = draft.graph
   const node = selection?.type === 'node' ? graph.nodes.find(node => node.id === selection.id) : undefined
   const edge = selection?.type === 'edge' ? graph.edges.find(edge => edge.id === selection.id) : undefined
   const errors = validateDraftGraph(graph)
 
   function applyGraph(next: Graph) {
+    setRevision(value => value + 1)
     setDraft(current => ({ ...current, graph: next }))
     setPrepared(null)
   }
 
   function replaceDraft(input: RunInput, layout: Positions = initialLayout(input.graph)) {
+    setRevision(value => value + 1)
     setDraft(structuredClone(input))
     setPrepared(null)
     setSelection(null)
@@ -103,6 +107,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   }
 
   function deleteNode(id: string) {
+    setRevision(value => value + 1)
     setDraft(current => ({
       ...current, graph: removeNode(current.graph, id),
       failures: current.failures.filter(failure => failure.nodeId !== id),
@@ -213,7 +218,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
         }}>Validate simulation input</button>
         {prepared && <p>Seed {prepared.seed} · {prepared.durationMs / 1000} seconds · {prepared.graph.nodes.length} nodes</p>}
       </section>
-      <section><h2>Simulation results</h2><p>Results will appear when the simulation worker is available.</p></section>
+      <SimulationPanel key={revision} input={draft} invalid={errors.length > 0} />
     </div>
   </div>
 }

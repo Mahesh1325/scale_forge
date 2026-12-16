@@ -211,6 +211,10 @@ On 2026-12-09 the owner authorized implementation and a PR for [issue #9](https:
 
 On 2026-12-16 the owner requested completing M02 in dependency order and approved parallel workstreams. The [Day 4 editor record](04-Build/SF-CAN-002-workbench.md) tracks the implementation, verified browser workflow and outstanding simulation and production acceptance.
 
+## SF-SIM-001 and SF-CAN-010
+
+The [worker integration record](04-Build/SF-SIM-001.md) covers the owner decision on PR #35, deterministic execution, numerical and browser verification, and the EOD walkthrough.
+
 ## SF-SETUP-004 — Configure Supabase and Vercel
 
 On 2026-12-10 the owner reported completing the cloud project connections and requested implementation under [issue #10](https://github.com/Mahesh1325/scale_forge/issues/10). The [Operations record](01-Manual-Setup/SF-SETUP-004.md) identifies the account-backed adapter, runtime checks, migration, actual local verification and outstanding hosted evidence.
