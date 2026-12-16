@@ -3,15 +3,26 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { templateSchema } from '../../domain/decode.ts'
 import starter from '../../domain/single-api.json' with { type: 'json' }
-import { toCanvas } from './canvas-model.ts'
+import replicated from '../../domain/replicated-api.json' with { type: 'json' }
+import { initialLayout, toCanvas } from './canvas-model.ts'
 
 const graph = templateSchema.parse(starter).graph
 
-test('offline single-api starter matches the shipped database seed', () => {
+test('both offline starters match their shipped database seeds', () => {
   const sql = readFileSync(new URL('../../supabase/migrations/202612090001_design_history.sql', import.meta.url), 'utf8')
-  const match = sql.match(/\('single-api', '([^']+)'\)/)
-  assert.ok(match, 'Expected the single-api seed in the baseline migration')
-  assert.deepEqual(graph, JSON.parse(match[1]))
+  for (const starter of [graph, templateSchema.parse(replicated).graph]) {
+    const slug = starter.nodes.length === 3 ? 'single-api' : 'replicated-api'
+    const match = sql.match(new RegExp("\\('" + slug + "', '([^']+)'\\)"))
+    assert.ok(match, 'Expected the ' + slug + ' seed in the baseline migration')
+    assert.deepEqual(starter, JSON.parse(match[1]))
+  }
+})
+
+test('replicas share a row without overlapping, between ingress and database', () => {
+  const layout = initialLayout(templateSchema.parse(replicated).graph)
+  assert.equal(layout.a.y, layout.b.y)
+  assert.notEqual(layout.a.x, layout.b.x)
+  assert.ok(layout.lb.y < layout.a.y && layout.a.y < layout.db.y)
 })
 
 test('canvas preserves IDs and directed endpoints for arbitrary validated input', () => {
