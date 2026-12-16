@@ -73,13 +73,13 @@ The [product requirements](docs/requirements.md) define the MVP, the [system arc
 
 ## Development status
 
-The simulator workspace displays the validated single-API starter with pan, zoom and fit-to-view controls. The node library shows descriptions of the four modeled component kinds. The workspace can open the bundled starter when the template service is unavailable. Simulation, cost estimation and AI assistance are planned.
+The simulator workspace opens single-API and replicated starters. Add and move infrastructure nodes, connect them, edit their configuration and save a validated design in the same browser. The workspace can use bundled starters when the template service is unavailable. It validates simulation inputs for the planned worker.
 
 | Milestone | Status |
 | --- | --- |
 | Repository and local application scaffold | Implemented |
 | Architecture and simulation model design | Architecture approved and model specification documented |
-| Visual architecture canvas | Graph rendering and navigation implemented. Editing is planned. |
+| Visual architecture canvas | Editing, validation, starter selection and browser persistence implemented. |
 | Live load and failure simulation | Planned |
 | Cost estimation | Planned |
 | Testing, security and quality review | Planned |

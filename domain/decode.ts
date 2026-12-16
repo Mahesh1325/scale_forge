@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Graph, RunInput, RunResult } from './models'
+import { MAX_GRAPH_EDGES, MAX_GRAPH_NODES, topologyIssues } from './topology.ts'
 
 const id = z.string().min(1).max(256)
 const positive = z.number().positive()
@@ -10,37 +11,20 @@ const window = z.object({ startMs: ms, endMs: ms }).refine(w => w.endMs > w.star
 const service = z.object({capacityOpsPerSecond: mass.max(1e6), queueLimitOps: mass.max(1e7),
   serviceDelayMs: mass.optional(), outageQueuePolicy: z.enum(['drop','retain','retainAndAdmit'])})
 const base = z.object({id, service})
-const node = z.discriminatedUnion('kind', [
+export const nodeSchema = z.discriminatedUnion('kind', [
   base.extend({kind:z.literal('api'),responseTerminal:z.boolean()}),
   base.extend({kind:z.literal('database'),responseTerminal:z.boolean(),connections:z.object({maxConnections:z.int().positive(),holdSeconds:positive}).optional()}),
   base.extend({kind:z.literal('cache'),hitRatio:ratio}),
   base.extend({kind:z.literal('loadBalancer'),routing:z.enum(['equal','weighted','capacityAware'])}),
 ])
 const edge = z.object({id,sourceId:id,targetId:id,networkDelayMs:mass})
-export const graphSchema = z.object({ingressNodeId:id,nodes:z.array(node).min(1).max(64),
+export const graphSchema = z.object({ingressNodeId:id,nodes:z.array(nodeSchema).min(1).max(MAX_GRAPH_NODES),
   edges:z.array(z.union([edge.extend({role:z.literal('balance'),weight:positive.optional()}),
-    edge.extend({role:z.enum(['next','cacheMiss','cacheBypass','cacheWrite'])})])).max(128)
-}).refine(g => {
-  const nodes = new Map(g.nodes.map(n => [n.id,n]))
-  if (nodes.size !== g.nodes.length || !nodes.has(g.ingressNodeId) || new Set(g.edges.map(e=>e.id)).size !== g.edges.length) return false
-  if (g.edges.some(e=>!nodes.has(e.sourceId)||!nodes.has(e.targetId))) return false
-  const done = new Set<string>(), visiting = new Set<string>()
-  function visit(key:string):boolean {
-    if (visiting.has(key)) return false
-    if (done.has(key)) return true
-    visiting.add(key)
-    const n = nodes.get(key)!
-    const edges = g.edges.filter(e=>e.sourceId===key)
-    if (n.kind==='loadBalancer' && (!edges.length || edges.some(e=>e.role!=='balance'))) return false
-    if (n.kind==='cache' && (edges.filter(e=>e.role==='cacheMiss').length!==1 || edges.some(e=>!e.role.startsWith('cache')) || new Set(edges.map(e=>e.role)).size !== edges.length)) return false
-    if ((n.kind==='api'||n.kind==='database') && (n.responseTerminal ? edges.length>0 : edges.length!==1 || edges[0].role!=='next')) return false
-    if (!edges.every(e=>visit(e.targetId))) return false
-    visiting.delete(key)
-    done.add(key)
-    return true
-  }
-  return visit(g.ingressNodeId) && done.size===nodes.size
-}, 'Invalid topology') satisfies z.ZodType<Graph>
+    edge.extend({role:z.enum(['next','cacheMiss','cacheBypass','cacheWrite'])})])).max(MAX_GRAPH_EDGES)
+}).superRefine((graph, ctx) => {
+  if (graph.nodes.length > MAX_GRAPH_NODES || graph.edges.length > MAX_GRAPH_EDGES) return
+  for (const issue of topologyIssues(graph)) ctx.addIssue({ code: 'custom', ...issue })
+}) satisfies z.ZodType<Graph>
 export const templateSchema = z.object({slug: z.string(), schema_version: z.literal(1), graph: graphSchema})
 const segment = z.object({startMs:ms,endMs:ms,startRps:mass.max(1e6),endRps:mass.max(1e6)}).refine(s=>s.endMs>s.startMs)
 const segments = z.array(segment).max(1024).refine(a=>a.every((s,i)=>i===0 || a[i-1].endMs<=s.startMs))

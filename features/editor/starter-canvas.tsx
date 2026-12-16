@@ -1,64 +1,51 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { Background, Controls, MarkerType, ReactFlow } from '@xyflow/react'
-import '@xyflow/react/dist/style.css'
+import { useEffect, useState } from 'react'
 import { templateSchema } from '@/domain/decode'
+import single from '@/domain/single-api.json'
+import replicated from '@/domain/replicated-api.json'
 import type { Graph } from '@/domain/models'
-import bundledStarter from '@/domain/single-api.json'
-import { toCanvas } from './canvas-model'
 
-const fallback = templateSchema.safeParse(bundledStarter)
-type Starter = { graph: Graph | null; notice: string }
+export const templateNames = { 'single-api': 'Single API', 'replicated-api': 'Replicated API' } as const
+export type TemplateId = keyof typeof templateNames
+type Templates = { graphs: Partial<Record<TemplateId, Graph>>; notice: string }
 
-function GraphView({ graph }: { graph: Graph }) {
-  const { nodes, edges } = useMemo(() => toCanvas(graph), [graph])
-  return <div className="starter-flow">
-    <ReactFlow nodes={nodes} edges={edges} colorMode="dark" fitView
-      aria-label="Single-API starter architecture"
-      fitViewOptions={{ padding: 0.25, maxZoom: 1.3 }}
-      nodesDraggable={false} nodesConnectable={false} edgesReconnectable={false}
-      elementsSelectable={false} deleteKeyCode={null}
-      defaultEdgeOptions={{ markerEnd: { type: MarkerType.ArrowClosed } }}>
-      <Background />
-      <Controls showInteractive={false} />
-    </ReactFlow>
-  </div>
-}
-
-export function StarterCanvas() {
-  const [starter, setStarter] = useState<Starter | null>(null)
+export function useStarterTemplates(): Templates | null {
+  const [templates, setTemplates] = useState<Templates | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     let active = true
     const timeout = window.setTimeout(() => controller.abort(), 5000)
     async function load() {
+      let results: unknown[] = []
       try {
         const response = await fetch('/api/templates', { signal: controller.signal })
-        if (!response.ok) throw new Error('Template service unavailable')
-        const payload: unknown = await response.json()
-        const templates = templateSchema.array().parse(payload)
-        const single = templates.find(template => template.slug === 'single-api')
-        if (!single) throw new Error('Starter missing')
-        if (active) setStarter({ graph: single.graph, notice: '' })
+        const payload: unknown = response.ok ? await response.json() : null
+        if (Array.isArray(payload)) results = payload
       } catch {
-        if (active) setStarter(fallback.success
-          ? { graph: fallback.data.graph, notice: 'Using the bundled single-API starter.' }
-          : { graph: null, notice: 'The single-API starter could not be loaded.' })
+        // Bundled fixtures cover an unavailable or unparseable API response.
       } finally {
         window.clearTimeout(timeout)
       }
+      const graphs: Templates['graphs'] = {}
+      let usedBundle = false
+      for (const raw of [...results, single, replicated]) {
+        const parsed = templateSchema.safeParse(raw)
+        if (!parsed.success || !Object.hasOwn(templateNames, parsed.data.slug)) continue
+        const slug = parsed.data.slug as TemplateId
+        if (!graphs[slug]) {
+          graphs[slug] = parsed.data.graph
+          usedBundle ||= raw === single || raw === replicated
+        }
+      }
+      if (active) setTemplates({ graphs, notice: usedBundle ? 'Using bundled starter data where the template service could not supply it.' : '' })
     }
     void load()
     return () => {
       active = false
-      controller.abort()
       window.clearTimeout(timeout)
+      controller.abort()
     }
   }, [])
-
-  return <>
-    {starter?.graph && <GraphView graph={starter.graph} />}
-    <p role="status">{starter ? starter.notice : 'Loading the single-API starter…'}</p>
-  </>
+  return templates
 }

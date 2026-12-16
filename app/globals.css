@@ -67,6 +67,34 @@ footer span { font-weight: normal; color: var(--muted); }
 .library { display: grid; gap: 6px; }
 .library button { cursor: pointer; border: 1px solid transparent; border-radius: 5px; padding: 8px; text-align: left; font-size: 14px; }
 .library button[aria-pressed=true] { color: var(--mint); border-color: #42665b; background: #213b32; }
+.editor-toolbar { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin-top: 24px; }
+.editor-toolbar label, .editor-fields label, .architecture-editor aside form label { display: grid; gap: 4px; font-size: 13px; min-width: 0; }
+.editor-toolbar select, .architecture-editor aside :is(input:not([type=checkbox]), select) {
+  min-width: 0; max-width: 100%; background: #142523; color: var(--ink); border: 1px solid #49645f;
+  border-radius: 5px; padding: 6px 8px;
+}
+.editor-toolbar button, .editor-action, .architecture-editor aside form button {
+  border: 1px solid #49645f; border-radius: 5px; background: #1d3330; padding: 6px 10px;
+  cursor: pointer; font-size: 13px;
+}
+.editor-action { margin: 6px 6px 0 0; }
+.architecture-editor button:disabled { opacity: .65; cursor: default; }
+.architecture-editor aside form { display: grid; gap: 8px; margin-block: 10px; }
+.editor-notice { color: var(--muted); margin-top: 6px; font-size: 13px; }
+.editor-notice:empty { display: none; }
+.architecture-editor .bench { margin-top: 16px; }
+.infrastructure-node {
+  position: relative; display: grid; gap: 4px; width: 154px; padding: 11px 8px; text-align: center;
+  background: #1a302c; border: 1px solid #689487; border-radius: 6px; overflow-wrap: anywhere;
+}
+.infrastructure-node[data-kind=api] { border-color: #8ca9df; }
+.infrastructure-node[data-kind=cache] { border-color: #ddb182; }
+.infrastructure-node[data-kind=database] { border-color: #ba9fdc; }
+.infrastructure-node[data-selected=true] { outline: 2px solid var(--mint); outline-offset: 3px; }
+.infrastructure-node strong { font-size: 13px; }
+.infrastructure-node span { color: var(--muted); font-size: 12px; }
+.starter-flow .react-flow__handle { width: 12px; height: 12px; background: #ace8d3; border-color: #101918; }
+.validation-errors { list-style: disc; margin-left: 18px; font-size: 14px; color: #ffccb2; overflow-wrap: anywhere; }
 .panels { grid-template-columns: repeat(3,1fr); }
 .panels h2 { margin-bottom: 12px; font-size: 19px; }
 .disabled { background: #2b3835; color: #b8c6bf; padding: 7px 13px; border-radius: 5px; margin-bottom: 8px; }
