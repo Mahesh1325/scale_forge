@@ -95,6 +95,9 @@ footer span { font-weight: normal; color: var(--muted); }
 .infrastructure-node span { color: var(--muted); font-size: 12px; }
 .starter-flow .react-flow__handle { width: 12px; height: 12px; background: #ace8d3; border-color: #101918; }
 .validation-errors { list-style: disc; margin-left: 18px; font-size: 14px; color: #ffccb2; overflow-wrap: anywhere; }
+.run-summary { margin-top: 12px; font-size: 14px; }
+.run-summary div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-block: 5px; }
+.run-summary dd { color: var(--mint); font-variant-numeric: tabular-nums; }
 .panels { grid-template-columns: repeat(3,1fr); }
 .panels h2 { margin-bottom: 12px; font-size: 19px; }
 .disabled { background: #2b3835; color: #b8c6bf; padding: 7px 13px; border-radius: 5px; margin-bottom: 8px; }

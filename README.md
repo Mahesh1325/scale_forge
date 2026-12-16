@@ -73,7 +73,7 @@ The [product requirements](docs/requirements.md) define the MVP, the [system arc
 
 ## Development status
 
-The simulator workspace opens single-API and replicated starters. Add and move infrastructure nodes, connect them, edit their configuration and save a validated design in the same browser. The workspace can use bundled starters when the template service is unavailable. It validates simulation inputs for the planned worker.
+The simulator workspace opens single-API and replicated starters. Add and move infrastructure nodes, connect them, edit their configuration and save a validated design in the same browser. The workspace can use bundled starters when the template service is unavailable. Select **Run simulation** to see request counts, throughput and modeled p95 latency for the current architecture. A dedicated browser worker executes the deterministic model.
 
 | Milestone | Status |
 | --- | --- |
