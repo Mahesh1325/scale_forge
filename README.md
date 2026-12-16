@@ -73,13 +73,13 @@ The [product requirements](docs/requirements.md) define the MVP, the [system arc
 
 ## Development status
 
-The landing page and simulator workspace are available locally. The workspace includes a read-only architecture preview and an interactive node-library inspector. Simulation, cost estimation and AI assistance are planned.
+The simulator workspace displays the validated single-API starter with pan, zoom and fit-to-view controls. The node library shows descriptions of the four modeled component kinds. The workspace can open the bundled starter when the template service is unavailable. Simulation, cost estimation and AI assistance are planned.
 
 | Milestone | Status |
 | --- | --- |
 | Repository and local application scaffold | Implemented |
 | Architecture and simulation model design | Architecture approved and model specification documented |
-| Visual architecture canvas | Planned |
+| Visual architecture canvas | Graph rendering and navigation implemented. Editing is planned. |
 | Live load and failure simulation | Planned |
 | Cost estimation | Planned |
 | Testing, security and quality review | Planned |

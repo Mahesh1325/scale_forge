@@ -2,6 +2,8 @@
 
 This register tracks Codex-assisted development for the GFG 30-Day Codex Challenge. Use the [evidence index](README.md) to find stage material and recording guidelines.
 
+The [SF-CAN-001 build record](04-Build/SF-CAN-001.md) includes the Day 4 preflight, roadmap approval, implementation and verification.
+
 ## Record format
 
 Copy this field list for each significant activity and use a stable task ID as the entry heading. Record actual dates and results. Use `Not available` when metadata is unavailable and `Pending verification` when verification or confirmation is outstanding.
