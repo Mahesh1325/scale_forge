@@ -16,7 +16,11 @@ Issue #11 required passing PR and main runs plus a controlled failure. The owner
 
 The owner approved the exact foundation head `4e42d48118ba3088f0687e61790a8b848c1a0ead`. Lint, type check, build, 13 tests and the Edge canvas walkthrough passed in an isolated checkout. The Vercel preview redirected unauthenticated requests to sign-in. PR #33 was squash merged and GitHub closed #22 as Completed. PR #21 was open during the Day 4 audit. Its two historical completion statements predate the CI runs above. [Foundation PR](https://github.com/Mahesh1325/scale_forge/pull/33) · [Phase 1 evidence PR](https://github.com/Mahesh1325/scale_forge/pull/21)
 
+Public production opened the landing, saved-designs and simulator routes in Edge. The templates API returned both slugs and the three foundation nodes rendered with working zoom and fit controls. GitHub closed #11 as Completed, and Project #6 recorded it as Done.
+
 ## Browser verification
+
+On Windows with Node 24.24.0 and pnpm 12.26.0, `pnpm run lint`, `pnpm run typecheck`, `pnpm run test` (23 passed) and `pnpm run build` (Next.js 16.5.1) passed. The README and both changed evidence documents rendered and their relative targets resolved. The staged whitespace check passed before commit.
 
 Edge 158.0.4370.61 against the local Next.js production build verified both starter graphs, native drag and drop after zooming, fit-to-view, keyboard add, invalid capacity and rejected ingress connections. Valid form and pointer connections, movement, edit isolation, snapshot validation, save and reload, and incident-edge cleanup passed. Fixture responses verified hosted template precedence, HTTP 503 and invalid data fallback. Simulated quota errors and corrupt saved data produced recoverable text. At 390 CSS pixels there was no horizontal overflow. The first pass found duplicate React keys between inspector sections. The corrected rebuild passed.
 
