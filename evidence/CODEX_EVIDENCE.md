@@ -218,3 +218,5 @@ On 2026-12-10 the owner reported completing the cloud project connections and re
 On 2026-12-11 the hosted two-user Auth, RLS and persistence suite passed. The operations record includes the results and the pending protected-preview check.
 
 The owner verified both starter templates on the protected preview. The operations record also documents the run-retry correction and final security checks.
+
+Owner production verification closed issue #10. The December 15 preflight recorded 10 of 11 M01 issues Done. Phase 1 reached 11 of 11 on December 16 after the CI workflow landed, passed on main, and issue #11 closed as Completed. The [operations record](01-Manual-Setup/SF-SETUP-004.md) links the deployment evidence and GitHub Actions runs.
