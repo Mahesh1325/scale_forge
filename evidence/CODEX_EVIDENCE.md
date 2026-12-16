@@ -209,4 +209,4 @@ On 2026-12-11 the hosted two-user Auth, RLS and persistence suite passed. The op
 
 The owner verified both starter templates on the protected preview. The operations record also documents the run-retry correction and final security checks.
 
-Phase 1 closed at 11/11 roadmap tasks after owner production verification. The [operations record](01-Manual-Setup/SF-SETUP-004.md) includes the production endpoint, squash SHA and verified GitHub closure.
+Owner production verification closed issue #10. The December 15 preflight recorded 10 of 11 M01 issues Done. Phase 1 reached 11 of 11 on December 16 after the CI workflow landed, passed on main, and issue #11 closed as Completed. The [operations record](01-Manual-Setup/SF-SETUP-004.md) links the deployment evidence and GitHub Actions runs.
