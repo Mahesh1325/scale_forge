@@ -24,6 +24,10 @@ Copy this field list for each significant activity and use a stable task ID as t
 | Known limitations | What remains unconfirmed and any limits on interpreting results |
 | Completion status | Current state of the activity and any open item |
 
+## SF-AUTO-001 — Application continuous integration
+
+The [automation record](09-Automate/SF-AUTO-001.md) documents the application CI workflow and its verification.
+
 ## SF-SETUP-001 — Initialize the Codex Evidence Pack
 
 | Field | Record |
