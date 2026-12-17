@@ -125,3 +125,8 @@ footer span { font-weight: normal; color: var(--muted); }
 }
 .workload-interval { display: grid; gap: .5rem; min-inline-size: 0; }
 .workload-interval input { width: 100%; }
+.fault-list, .fault-events ol { display: grid; gap: .375rem; list-style: none; padding: 0; }
+.fault-list span { display: block; overflow-wrap: anywhere; }
+.fault-events ol { max-height: 15rem; overflow: auto; }
+.infrastructure-node[data-availability=degraded] { border-color: #ffc678; }
+.infrastructure-node[data-availability=outage] { border-color: #ff9b89; }

@@ -6,21 +6,24 @@ import type { Connection, NodeProps, XYPosition } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import type { Graph, Node } from '@/domain/models'
 import { nodeLabels, toCanvas, type InfrastructureNode, type Positions } from './canvas-model'
-import type { Diagnosis } from './simulation-timeline'
+import type { CanvasHealth } from './simulation-timeline'
 
 export const infrastructureDragType = 'application/x-scaleforge-infrastructure'
 
 function NodeCard({ data, selected }: NodeProps<InfrastructureNode>) {
-  return <div className="infrastructure-node" data-kind={data.kind} data-selected={selected} data-health={data.health}>
+  return <div className="infrastructure-node" data-kind={data.kind} data-selected={selected}
+    data-health={data.health?.diagnosis} data-availability={data.health?.availability}>
     <Handle type="target" position={Position.Top} />
     <strong>{data.label}</strong>
     {data.ingress && <span>Ingress</span>}
-    {data.health && <span>{data.health}</span>}
+    {data.health?.availability && <span>{availabilityLabels[data.health.availability]}</span>}
+    {data.health?.diagnosis && <span>{data.health.diagnosis}</span>}
     <Handle type="source" position={Position.Bottom} />
   </div>
 }
 
 const nodeTypes = { infrastructure: NodeCard }
+const availabilityLabels = { available: 'Available', degraded: 'Reduced capacity', outage: 'Unavailable', zeroCapacity: 'Zero capacity' }
 const defaultEdgeOptions = { markerEnd: { type: MarkerType.ArrowClosed, color: '#8ceac6' } }
 const fitViewOptions = { padding: 0.2, maxZoom: 1.15 }
 
@@ -29,7 +32,7 @@ type Props = {
   positions: Positions
   selectedNodeId: string | null
   selectedEdgeId: string | null
-  diagnosis?: Diagnosis
+  health?: CanvasHealth
   onSelectNode: (id: string | null) => void
   onSelectEdge: (id: string | null) => void
   onPosition: (positions: Positions) => void
@@ -38,7 +41,7 @@ type Props = {
 }
 
 export function InfrastructureCanvas({
-  graph, positions, selectedNodeId, selectedEdgeId, diagnosis, onSelectNode, onSelectEdge, onPosition, onAdd, onConnect,
+  graph, positions, selectedNodeId, selectedEdgeId, health, onSelectNode, onSelectEdge, onPosition, onAdd, onConnect,
 }: Props) {
   const { screenToFlowPosition } = useReactFlow<InfrastructureNode>()
   const { nodes, edges } = useMemo(() => toCanvas(graph, positions), [graph, positions])
@@ -60,10 +63,15 @@ export function InfrastructureCanvas({
     <ReactFlow
       nodes={nodes.map(node => {
         const selected = node.id === selectedNodeId
-        const health = node.id === diagnosis?.nodeId ? diagnosis.state : undefined
+        const state = health?.get(node.id)
+        const labels = [
+          selected ? 'selected' : undefined,
+          state?.availability && availabilityLabels[state.availability],
+          state?.diagnosis,
+        ].filter(Boolean)
         return {
-          ...node, selected, data: { ...node.data, health },
-          ariaLabel: node.ariaLabel + (selected ? ', selected' : '') + (health ? ', ' + health : ''),
+          ...node, selected, data: { ...node.data, health: state },
+          ariaLabel: [node.ariaLabel, ...labels].join(', '),
         }
       })}
       edges={edges.map(edge => ({ ...edge, selected: edge.id === selectedEdgeId }))}
