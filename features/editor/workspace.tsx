@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { ReactFlowProvider, type XYPosition } from '@xyflow/react'
 import type { Edge, Graph, Node, RunInput } from '@/domain/models'
 import { starterInput } from '@/domain/starter'
@@ -61,17 +61,26 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   const [positions, setPositions] = useState<Positions>(() => initialLayout(initial))
   const [viewportKey, setViewportKey] = useState(0)
   const [kind, setKind] = useState<Node['kind']>('loadBalancer')
-  const [selection, setSelection] = useState<{ type: 'node' | 'edge'; id: string } | null>(null)
+  const [selection, select] = useState<{ type: 'node' | 'edge'; id: string } | null>(null)
+  const [editingItem, setEditingItem] = useState(false)
   const [templateId, setTemplateId] = useState<TemplateId>('single-api')
   const [status, setStatus] = useState('')
   const [prepared, setPrepared] = useState<RunInput | null>(null)
   const [health, setHealth] = useState<CanvasHealth>()
   const [revision, setRevision] = useState(0)
   const [workloadKey, setWorkloadKey] = useState(0)
+  const [editingRates, setEditingRates] = useState(false)
+  const [editingTraffic, setEditingTraffic] = useState(false)
+  const pending = [editingItem && 'inspector', editingTraffic && 'workload', editingRates && 'price'].filter(Boolean).join(' and ')
   const graph = draft.graph
   const node = selection?.type === 'node' ? graph.nodes.find(node => node.id === selection.id) : undefined
   const edge = selection?.type === 'edge' ? graph.edges.find(edge => edge.id === selection.id) : undefined
-  const errors = validateDraftGraph(graph)
+  const errors = useMemo(() => validateDraftGraph(graph), [graph])
+
+  function setSelection(next: typeof selection) {
+    if (next?.id !== selection?.id || next?.type !== selection?.type) setEditingItem(false)
+    select(next)
+  }
 
   function applyGraph(next: Graph) {
     setHealth(undefined)
@@ -81,6 +90,8 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   }
 
   function replaceDraft(input: RunInput, layout: Positions = initialLayout(input.graph)) {
+    setEditingRates(false)
+    setEditingTraffic(false)
     setWorkloadKey(value => value + 1)
     setRevision(value => value + 1)
     setDraft(structuredClone(input))
@@ -112,7 +123,11 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   }
 
   function changeNode(next: Node) {
-    applyGraph({ ...graph, nodes: graph.nodes.map(node => node.id === next.id ? next : node) })
+    setEditingItem(false)
+    const edges = graph.edges.map(edge => next.kind === 'loadBalancer' && next.routing === 'weighted' &&
+      edge.sourceId === next.id && edge.role === 'balance' && edge.weight === undefined
+      ? { ...edge, weight: 1 } : edge)
+    applyGraph({ ...graph, edges, nodes: graph.nodes.map(node => node.id === next.id ? next : node) })
     setStatus('Updated ' + next.id + '.')
   }
 
@@ -157,13 +172,18 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   }
 
   return <div className="architecture-editor">
-    <div className="editor-toolbar">
+    <nav className="workflow-links" aria-label="Workspace sections">
+      <a href="#design">Design</a><a href="#traffic">Traffic</a><a href="#faults">Faults</a>
+      <a href="#pricing">Pricing</a><a href="#results">Run &amp; compare ↓</a>
+    </nav>
+    <div className="editor-toolbar" id="design">
       <label>Starter<select value={templateId} onChange={event => setTemplateId(event.target.value as TemplateId)}>
         {Object.entries(templateNames).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
       <button onClick={openStarter} disabled={!templates.graphs[templateId]}>Open starter</button>
-      <button onClick={save} disabled={errors.length > 0}>Save design</button>
+      <button onClick={save} disabled={errors.length > 0 || !!pending}>Save design</button>
       <button onClick={reopen}>Reopen saved design</button>
+      <span className="editor-notice">One saved design in this browser. Saving replaces it.</span>
     </div>
     <p className="editor-notice">{templates.notice}</p>
     <p className="editor-notice" role="status">{status}</p>
@@ -176,7 +196,8 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
             event.dataTransfer.effectAllowed = 'copy'
           }}
         >{nodeLabels[item]}</button>)}
-      </div><button className="editor-action" onClick={() => addNode(kind)}>Add {nodeLabels[kind]}</button></aside>
+      </div><button className="editor-action" onClick={() => addNode(kind)}>Add {nodeLabels[kind]}</button>
+      <p>Drag onto the grid or choose a type and press Add. Select a node to configure or connect it.</p></aside>
       <div className="canvas">
         <h2>Architecture canvas</h2>
         <ReactFlowProvider key={viewportKey}>
@@ -191,9 +212,23 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
       </div>
       <aside>
         <h2>Inspector</h2>
+        <label className="inspector-target">Inspect node or connection
+          <select value={selection ? selection.type + ':' + selection.id : ''} onChange={event => {
+            const value = event.target.value
+            setSelection(value ? { type: value.startsWith('node:') ? 'node' : 'edge', id: value.slice(5) } : null)
+          }}>
+            <option value="">Choose an item</option>
+            <optgroup label="Nodes">{graph.nodes.map(item =>
+              <option key={item.id} value={'node:' + item.id}>{nodeLabels[item.kind]} · {item.id}</option>)}</optgroup>
+            <optgroup label="Connections">{graph.edges.map(item =>
+              <option key={item.id} value={'edge:' + item.id}>{item.sourceId} → {item.targetId} · {item.role}</option>)}</optgroup>
+          </select>
+        </label>
         {node ? <>
           <h3>{nodeLabels[node.kind]} · {node.id}</h3>
-          <NodeInspector node={node} onChange={changeNode} />
+          <div onChange={() => setEditingItem(true)}>
+            <NodeInspector node={node} onChange={changeNode} />
+          </div>
           <ConnectionForm key={node.id} graph={graph} source={node} connect={connect} />
           <button className="editor-action" disabled={graph.ingressNodeId === node.id} onClick={() => {
             const result = setIngress(graph, node.id)
@@ -205,31 +240,46 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
         </> : edge ? <>
           <h3>{edge.sourceId} → {edge.targetId}</h3>
           <p>Routing role: {edge.role}</p>
+          {edge.role === 'balance' && <form key={edge.id} onChange={() => setEditingItem(true)} onSubmit={event => {
+            event.preventDefault()
+            const weight = Number(new FormData(event.currentTarget).get('weight'))
+            if (!Number.isFinite(weight) || weight <= 0) return setStatus('Enter a positive route weight.')
+            setEditingItem(false)
+            applyGraph({ ...graph, edges: graph.edges.map(item => item.id === edge.id ? { ...edge, weight } : item) })
+            setStatus('Updated the route weight.')
+          }}>
+            <label>Route weight<input type="number" name="weight" required step="any" defaultValue={edge.weight ?? 1} /></label>
+            <p>Used when the load balancer uses weighted routing.</p>
+            <button type="submit">Apply weight</button>
+          </form>}
           <button className="editor-action" onClick={() => {
             applyGraph(removeEdge(graph, edge.id))
             setSelection(null)
             setStatus('Removed the connection.')
           }}>Remove connection</button>
         </> : <><h3>{nodeLabels[kind]}</h3><p>{library[kind]}</p></>}
+        {editingItem && <p>Apply edits before selecting another item to keep your changes.</p>}
       </aside>
     </section>
     <div className="panels">
-      <section><h2>Graph validation</h2>
+      <section id="pricing"><h2>Graph validation</h2>
         {errors.length > 0 ? <ul className="validation-errors">{errors.map((error, index) =>
           <li key={index}>{error}</li>)}</ul> : <p>Architecture is valid.</p>}
-        <PricingForm key={workloadKey} input={draft} onApply={pricing => {
+        <PricingForm key={workloadKey} input={draft} onEdit={() => setEditingRates(true)} onApply={pricing => {
+          setEditingRates(false)
           setDraft(current => ({ ...current, pricing }))
           setRevision(value => value + 1)
           setPrepared(null)
         }} />
       </section>
-      <section><h2>Simulation input</h2>
-        <WorkloadForm key={workloadKey} input={draft} onApply={profile => {
+      <section id="traffic"><h2>Traffic workload</h2>
+        <WorkloadForm key={workloadKey} input={draft} onEdit={() => setEditingTraffic(true)} onApply={profile => {
+          setEditingTraffic(false)
           setDraft(current => ({ ...current, traffic: { ...current.traffic, profile } }))
           setRevision(value => value + 1)
           setPrepared(null)
         }} />
-        <button className="editor-action" disabled={errors.length > 0} onClick={() => {
+        <button className="editor-action" disabled={errors.length > 0 || !!pending} onClick={() => {
           try {
             setPrepared(prepareRunInput(graph, draft))
             setStatus('Validated the current simulation input.')
@@ -245,7 +295,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
         setRevision(value => value + 1)
         setPrepared(null)
       }} />
-      <SimulationPanel key={'run-' + revision} input={draft} invalid={errors.length > 0} onHealth={setHealth}
+      <SimulationPanel key={'run-' + revision} input={draft} invalid={errors.length > 0} pending={pending} onHealth={setHealth}
         onApply={next => {
           replaceDraft(next)
           setStatus('Applied API replica. Run the updated design or save it in this browser.')

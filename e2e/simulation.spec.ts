@@ -1,29 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
-import type { RunInput, RunResult } from '../domain/models'
+import { expect, test } from '@playwright/test'
+import type { RunResult } from '../domain/models'
 import { simulate } from '../simulation/engine'
 
-async function captureWorkerExchange(page: Page) {
-  // Observe the bundled worker's transport without replacing execution or its replies.
-  await page.addInitScript(() => {
-    Worker.prototype.postMessage = new Proxy(Worker.prototype.postMessage, {
-      apply(post, worker: Worker, args) {
-        if (args[0]?.type === 'start') {
-          const capture = window as Window & { replayInput?: RunInput; replayResult?: RunResult }
-          capture.replayInput = args[0].input
-          worker.addEventListener('message', event => {
-            if (event.data.type === 'completed') capture.replayResult = event.data.result
-          })
-        }
-        return Reflect.apply(post, worker, args)
-      },
-    })
-  })
-  return () => page.evaluate(() => {
-    const { replayInput, replayResult } = window as Window & { replayInput?: RunInput; replayResult?: RunResult }
-    if (!replayInput || !replayResult) throw new Error('Missing browser worker exchange')
-    return { replayInput, replayResult }
-  })
-}
+import { captureWorkerExchange } from './worker-exchange'
 
 test('edit, validate, save, reload and replay using actual browser workers', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -56,7 +35,7 @@ test('edit, validate, save, reload and replay using actual browser workers', asy
   await expect(summary.getByText('27,000', { exact: true })).toBeVisible()
   await expect(summary.getByText('14,700', { exact: true })).toBeVisible()
   const capture = await readExchange()
-  expect(capture.replayResult).toEqual(simulate(capture.replayInput))
+  expect(capture.result).toEqual(simulate(capture.input))
   const first = await summary.innerText()
   await run.click()
   await expect(result.getByRole('status')).toHaveText('Simulation completed.')
@@ -73,6 +52,8 @@ test('apply a timed spike, reopen it and replay the same workload', async ({ pag
   await spike.getByLabel('Start (ms)').fill('19000')
   await workload.getByRole('button', { name: 'Apply workload' }).click()
   await expect(workload.getByRole('status')).toContainText('non-overlapping')
+  await expect(page.getByRole('button', { name: 'Run simulation' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Save design' })).toBeDisabled()
   await spike.getByLabel('Start (ms)').fill('20000')
   await spike.getByLabel('Start rate (requests/s)').fill('700')
   await spike.getByLabel('End rate (requests/s)').fill('700')
@@ -93,8 +74,8 @@ test('apply a timed spike, reopen it and replay the same workload', async ({ pag
     await expect(summary.getByText('34,000', { exact: true })).toBeVisible()
     await expect(summary.getByText('30,000', { exact: true })).toBeVisible()
     const exchange = await readExchange()
-    first ??= exchange.replayResult
-    expect(exchange.replayResult).toEqual(first)
+    first ??= exchange.result
+    expect(exchange.result).toEqual(first)
     await result.getByRole('button', { name: 'Reset results' }).click()
     await expect(summary).toHaveCount(0)
   }

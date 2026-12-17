@@ -10,12 +10,17 @@ const fields = [
   ['endRps', 'End rate (requests/s)'],
 ] as const
 
-export function WorkloadForm({ input, onApply }: { input: RunInput; onApply: (profile: TrafficProfile) => void }) {
+export function WorkloadForm({ input, onApply, onEdit }: { input: RunInput; onApply: (profile: TrafficProfile) => void; onEdit: () => void }) {
   const profile = input.traffic.profile
   const [ids, setIds] = useState(() => profile.segments.map((_, index) => index))
   const [nextId, setNextId] = useState(profile.segments.length)
   const [periodic, setPeriodic] = useState(profile.kind === 'periodic')
   const [message, setMessage] = useState('')
+
+  function markEdited() {
+    onEdit()
+    setMessage('Apply workload to use these edits.')
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -37,7 +42,7 @@ export function WorkloadForm({ input, onApply }: { input: RunInput; onApply: (pr
     setMessage('Applied workload.')
   }
 
-  return <form className="editor-fields" onSubmit={submit} aria-label="Traffic workload">
+  return <form className="editor-fields" onChange={markEdited} onSubmit={submit} aria-label="Traffic workload">
     <p>Run duration {input.durationMs} ms. Equal rates produce steady traffic. Change the end rate for a ramp, or add a higher-rate interval for a spike.</p>
     <label><input type="checkbox" checked={periodic} onChange={event => setPeriodic(event.target.checked)} /> Repeat workload</label>
     {periodic && <label>Repeat period (ms)<input name="periodMs" type="number" required min={1}
@@ -47,9 +52,13 @@ export function WorkloadForm({ input, onApply }: { input: RunInput; onApply: (pr
       {fields.map(([field, label]) => <label key={field}>{label}<input name={id + '-' + field}
         type="number" required min={0} max={field.endsWith('Rps') ? 1_000_000 : Number.MAX_SAFE_INTEGER}
         step={field.endsWith('Rps') ? 'any' : 1} defaultValue={profile.segments[id]?.[field] ?? 0} /></label>)}
-      <button type="button" onClick={() => setIds(current => current.filter(item => item !== id))}>Remove interval {index + 1}</button>
+      <button type="button" onClick={() => {
+        markEdited()
+        setIds(current => current.filter(item => item !== id))
+      }}>Remove interval {index + 1}</button>
     </fieldset>)}
     <button type="button" disabled={ids.length >= 1024 - input.failures.length - input.traffic.classes.length} onClick={() => {
+      markEdited()
       setIds(current => [...current, nextId])
       setNextId(nextId + 1)
     }}>Add traffic interval</button>

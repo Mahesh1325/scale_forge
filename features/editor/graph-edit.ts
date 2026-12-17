@@ -91,7 +91,13 @@ const fieldLabels = {
 
 export function validateDraftGraph(graph: Graph): string[] {
   const result = graphSchema.safeParse(graph)
-  if (result.success) return []
+  if (result.success) {
+    // Older browser saves can still be opened and repaired in the inspector.
+    const weighted = new Set(graph.nodes.filter(node =>
+      node.kind === 'loadBalancer' && node.routing === 'weighted').map(node => node.id))
+    return graph.edges.flatMap(edge => edge.role === 'balance' && weighted.has(edge.sourceId) && edge.weight === undefined
+      ? [`Set a positive route weight for ${edge.sourceId} → ${edge.targetId} in the inspector.`] : [])
+  }
   return result.error.issues.map(issue => {
     if (issue.code === 'custom') return issue.message
     const [section, index] = issue.path
