@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react'
 import type { RunInput, RunResult } from '@/domain/models'
 import { RunController } from '@/worker/controller'
 import { prepareRunInput } from './run-input'
-import { SimulationTimeline, type Diagnosis } from './simulation-timeline'
+import { SimulationTimeline, type CanvasHealth } from './simulation-timeline'
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
-export function SimulationPanel({ input, invalid, onDiagnosis }: {
-  input: RunInput; invalid: boolean; onDiagnosis: (diagnosis: Diagnosis | undefined) => void
+export function SimulationPanel({ input, invalid, onHealth }: {
+  input: RunInput; invalid: boolean; onHealth: (health: CanvasHealth | undefined) => void
 }) {
   const [controller] = useState(() => new RunController())
   const [active, setActive] = useState<string | null>(null)
@@ -18,7 +18,7 @@ export function SimulationPanel({ input, invalid, onDiagnosis }: {
   useEffect(() => () => controller.dispose(), [controller])
 
   function start() {
-    onDiagnosis(undefined)
+    onHealth(undefined)
     setResult(null)
     try {
       const snapshot = prepareRunInput(input.graph, input)
@@ -69,7 +69,7 @@ export function SimulationPanel({ input, invalid, onDiagnosis }: {
           <dt>{label}</dt><dd>{value === null ? 'Unavailable' : number.format(value)}</dd>
         </div>)}
       </dl>
-      <SimulationTimeline result={result} onDiagnosis={onDiagnosis} />
+      <SimulationTimeline result={result} onHealth={onHealth} scheduledFaults={input.failures} />
     </>}
   </section>
 }

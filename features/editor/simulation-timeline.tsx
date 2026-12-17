@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useId, useMemo, useState } from 'react'
-import type { RunResult } from '@/domain/models'
+import type { Failure, RunResult } from '@/domain/models'
+import type { NodeHealth } from './canvas-model'
 
-export type Diagnosis = RunResult['bottlenecks'][number]
+export type CanvasHealth = ReadonlyMap<string, NodeHealth>
 type Sample = RunResult['samples'][number]
 const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 const reasons: Record<string, string> = {
@@ -14,8 +15,8 @@ const reasons: Record<string, string> = {
   highUtilization: 'High utilization', highQueueOccupancy: 'High queue occupancy', latencyBudget: 'Latency budget exceeded',
 }
 
-export function SimulationTimeline({ result, onDiagnosis }: {
-  result: RunResult; onDiagnosis: (diagnosis: Diagnosis | undefined) => void
+export function SimulationTimeline({ result, scheduledFaults, onHealth }: {
+  result: RunResult; scheduledFaults: readonly Failure[]; onHealth: (health: CanvasHealth | undefined) => void
 }) {
   const [cursor, setCursor] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -28,9 +29,20 @@ export function SimulationTimeline({ result, onDiagnosis }: {
   const node = sample?.nodes.find(row => row.nodeId === nodeId)
   const diagnostics = useMemo(() => new Map(result.bottlenecks.map(entry => [entry.window.endMs, entry])), [result])
   const diagnosis = sample && diagnostics.get(sample.window.endMs)
+  const faultEvents = useMemo(() => result.events.filter(event => event.kind !== 'health'), [result])
+  const faultNodes = useMemo(() => new Set(scheduledFaults.map(fault => fault.nodeId)), [scheduledFaults])
 
-  useEffect(() => () => onDiagnosis(undefined), [onDiagnosis])
-  useEffect(() => { onDiagnosis(diagnosis) }, [diagnosis, onDiagnosis])
+  useEffect(() => () => onHealth(undefined), [onHealth])
+  useEffect(() => {
+    if (!sample) return
+    const health = new Map<string, NodeHealth>()
+    for (const stage of sample.nodes) {
+      const availability = faultNodes.has(stage.nodeId) ? stage.stageStatus : undefined
+      const state = diagnosis?.nodeId === stage.nodeId && diagnosis.state !== 'offline' ? diagnosis.state : undefined
+      if (availability || state) health.set(stage.nodeId, { availability, diagnosis: state })
+    }
+    onHealth(health)
+  }, [diagnosis, faultNodes, onHealth, sample])
   useEffect(() => {
     if (!playing || cursor >= last) return
     const timer = setTimeout(() => setCursor(cursor + 1), 100)
@@ -100,5 +112,17 @@ export function SimulationTimeline({ result, onDiagnosis }: {
       : format.format(selected)}</p>
     {node && <p>{node.nodeId} · {format.format(node.utilization * 100)}% utilization · {format.format(node.backlogOps)} queued operations</p>}
     {diagnosis && <p>{diagnosis.nodeId} · {diagnosis.state} · {diagnosis.reasons.map(reason => reasons[reason] ?? reason).join(', ')}</p>}
+    {faultEvents.length > 0 && <details className="fault-events">
+      <summary>Fault events</summary>
+      <ol>
+        {faultEvents.map((event, index) => <li key={index}>
+          <button className="editor-action" onClick={() => {
+            const target = result.samples.findIndex(row => row.window.endMs > event.atMs)
+            setPlaying(false)
+            setCursor(target === -1 ? last : target)
+          }}>{format.format(event.atMs / 1000)} s · {event.nodeId} · {event.kind}</button>
+        </li>)}
+      </ol>
+    </details>}
   </section>
 }
