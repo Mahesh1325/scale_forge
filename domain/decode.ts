@@ -70,7 +70,7 @@ export const resultSchema=z.object({summary:system,nodeSummaries:z.array(metrics
   events:z.array(z.object({atMs:ms,nodeId:id,kind:z.enum(['outage','degradation','recovery','health']),reason:id})).max(10000),
   bottlenecks:z.array(z.object({nodeId:id,window,state:z.enum(['healthy','warning','saturated','overloaded','offline']),reasons:z.array(id),signals:metrics})),
   cost:z.object({status:z.enum(['complete','incomplete']),catalogVersion:id,currency:z.literal('USD'),missingRateKeys:z.array(id),
-    lines:z.array(z.object({rateKey:id,quantity:decimal,unit:id,horizonCents:cents,projectedMonthlyCents:cents})),
+    lines:z.array(z.object({resourceId:id.optional(),rateKey:id,quantity:decimal,unit:id,horizonCents:cents,projectedMonthlyCents:cents})),
     horizonCents:cents,projectedHourlyCents:cents,projectedMonthlyCents:cents,costPerSuccessUsd:decimal.nullable(),
     costPerSuccessStatus:z.enum(['available','noSuccesses','incomplete'])})
 }) satisfies z.ZodType<RunResult>

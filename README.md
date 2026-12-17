@@ -80,8 +80,8 @@ The simulator workspace opens single-API and replicated starters. Add and move i
 | Repository and local application scaffold | Implemented |
 | Architecture and simulation model design | Architecture approved and model specification documented |
 | Visual architecture canvas | Editing, validation, starter selection and browser persistence implemented. |
-| Live load and failure simulation | Planned |
-| Cost estimation | Planned |
+| Live load and failure simulation | Workload editing, scheduled faults, deterministic replay and timeline playback implemented. |
+| Cost estimation | Illustrative provisioned rates, line items and a [replica comparison walkthrough](evidence/04-Build/SF-COST-001.md). |
 | Testing, security and quality review | Planned |
 | Live deployment and demonstration | Planned |
 

@@ -10,7 +10,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app components features domain persistence simulation worker e2e",
+    "lint": "eslint app components features domain persistence simulation worker cost optimization e2e",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test \"features/editor/*.test.mjs\" \"persistence/*.test.mjs\" \"simulation/*.test.mjs\" \"worker/*.test.mjs\" supabase/tests/documents.mjs",
     "test:e2e": "playwright test"

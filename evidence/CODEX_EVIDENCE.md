@@ -237,6 +237,10 @@ The engine collects successful delays for each completion window. It calculates 
 
 The [M03 production verification and owner walkthrough](04-Build/SF-SIM-EOD.md) records the deployed revision, automated results and pending EOD checks.
 
+## SF-COST-001, SF-OPT-001 and SF-COST-002
+
+The owner requested a costed comparison after the approved Phase 4 release. The [storefront comparison](04-Build/SF-COST-001.md) records the pricing scope, Codex implementation, expected numbers and EOD verification. The [automated browser scenario](../e2e/cost.spec.ts) exercises both prices, checks that preview preserves the original graph and reopens the applied design.
+
 ## SF-FAIL-001 and SF-FAIL-002 — Scheduled faults and recovery
 
 The owner authorized Phase 4 development using the approved fault and routing model. Codex tracked [fault scheduling #43](https://github.com/Mahesh1325/scale_forge/issues/43) and [fault visualization and storefront recovery #44](https://github.com/Mahesh1325/scale_forge/issues/44). The editor adds validated fault windows to the saved scenario. Timeline controls jump to fault transitions, and the canvas reports node availability independently of bottleneck ranking.
