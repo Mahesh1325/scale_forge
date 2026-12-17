@@ -23,3 +23,33 @@ for (const [starter, counts, rates] of [
     assert.deepEqual(simulate(input), result)
   })
 }
+
+test('reports window latency and actual cache hits without counting bypassed writes', () => {
+  const service = { capacityOpsPerSecond: 100, queueLimitOps: 0, serviceDelayMs: 2, outageQueuePolicy: 'drop' }
+  const graph = {
+    ingressNodeId: 'cache',
+    nodes: [
+      { id: 'cache', kind: 'cache', service, hitRatio: 0.75 },
+      { id: 'db', kind: 'database', service, responseTerminal: true },
+    ],
+    edges: [
+      { id: 'miss', sourceId: 'cache', targetId: 'db', role: 'cacheMiss', networkDelayMs: 10 },
+      { id: 'write', sourceId: 'cache', targetId: 'db', role: 'cacheWrite', networkDelayMs: 0 },
+    ],
+  }
+  const input = {
+    ...starterInput(graph), stepMs: 1000, durationMs: 2000,
+    traffic: {
+      classes: [{ id: 'r', operation: 'read', fraction: 0.8 }, { id: 'w', operation: 'write', fraction: 0.2 }],
+      profile: { kind: 'segments', segments: [{ startMs: 0, endMs: 1000, startRps: 100, endRps: 100 }] },
+    },
+  }
+  const [busy, idle] = simulate(input).samples
+  assert.equal(busy.nodes[0].cacheHits, 60)
+  assert.equal(busy.nodes[0].processedOps, 80)
+  assert.equal(busy.interval.succeeded, 100)
+  assert.equal(busy.interval.latency.p95Ms, 14)
+  assert.equal(idle.interval.succeeded, 0)
+  assert.equal(idle.interval.latency.status, 'noSuccesses')
+  assert.equal(idle.system.latency.p95Ms, 14)
+})

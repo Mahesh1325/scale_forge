@@ -6,14 +6,16 @@ import type { Connection, NodeProps, XYPosition } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import type { Graph, Node } from '@/domain/models'
 import { nodeLabels, toCanvas, type InfrastructureNode, type Positions } from './canvas-model'
+import type { Diagnosis } from './simulation-timeline'
 
 export const infrastructureDragType = 'application/x-scaleforge-infrastructure'
 
 function NodeCard({ data, selected }: NodeProps<InfrastructureNode>) {
-  return <div className="infrastructure-node" data-kind={data.kind} data-selected={selected}>
+  return <div className="infrastructure-node" data-kind={data.kind} data-selected={selected} data-health={data.health}>
     <Handle type="target" position={Position.Top} />
     <strong>{data.label}</strong>
     {data.ingress && <span>Ingress</span>}
+    {data.health && <span>{data.health}</span>}
     <Handle type="source" position={Position.Bottom} />
   </div>
 }
@@ -27,6 +29,7 @@ type Props = {
   positions: Positions
   selectedNodeId: string | null
   selectedEdgeId: string | null
+  diagnosis?: Diagnosis
   onSelectNode: (id: string | null) => void
   onSelectEdge: (id: string | null) => void
   onPosition: (positions: Positions) => void
@@ -35,7 +38,7 @@ type Props = {
 }
 
 export function InfrastructureCanvas({
-  graph, positions, selectedNodeId, selectedEdgeId, onSelectNode, onSelectEdge, onPosition, onAdd, onConnect,
+  graph, positions, selectedNodeId, selectedEdgeId, diagnosis, onSelectNode, onSelectEdge, onPosition, onAdd, onConnect,
 }: Props) {
   const { screenToFlowPosition } = useReactFlow<InfrastructureNode>()
   const { nodes, edges } = useMemo(() => toCanvas(graph, positions), [graph, positions])
@@ -55,9 +58,14 @@ export function InfrastructureCanvas({
     }
   }}>
     <ReactFlow
-      nodes={nodes.map(node => node.id === selectedNodeId
-        ? { ...node, selected: true, ariaLabel: node.ariaLabel + ', selected' }
-        : { ...node, selected: false })}
+      nodes={nodes.map(node => {
+        const selected = node.id === selectedNodeId
+        const health = node.id === diagnosis?.nodeId ? diagnosis.state : undefined
+        return {
+          ...node, selected, data: { ...node.data, health },
+          ariaLabel: node.ariaLabel + (selected ? ', selected' : '') + (health ? ', ' + health : ''),
+        }
+      })}
       edges={edges.map(edge => ({ ...edge, selected: edge.id === selectedEdgeId }))}
       nodeTypes={nodeTypes}
       onNodesChange={changes => {

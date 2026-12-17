@@ -98,6 +98,12 @@ footer span { font-weight: normal; color: var(--muted); }
 .run-summary { margin-top: 12px; font-size: 14px; }
 .run-summary div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-block: 5px; }
 .run-summary dd { color: var(--mint); font-variant-numeric: tabular-nums; }
+.simulation-timeline { display: grid; gap: .5rem; margin-top: 1rem; }
+.simulation-timeline label { display: grid; gap: .25rem; }
+.simulation-timeline select, .simulation-timeline input { width: 100%; min-width: 0; }
+.simulation-plot { display: block; width: 100%; color: var(--mint); border-bottom: 1px solid var(--line); }
+.infrastructure-node[data-health] { border-color: #ffc678; }
+.infrastructure-node[data-health=overloaded], .infrastructure-node[data-health=offline] { border-color: #ff9b89; }
 .panels { grid-template-columns: repeat(3,1fr); }
 .panels h2 { margin-bottom: 12px; font-size: 19px; }
 .disabled { background: #2b3835; color: #b8c6bf; padding: 7px 13px; border-radius: 5px; margin-bottom: 8px; }
