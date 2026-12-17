@@ -215,6 +215,12 @@ On 2026-12-16 the owner requested completing M02 in dependency order and approve
 
 The [worker integration record](04-Build/SF-SIM-001.md) covers the owner decision on PR #35, deterministic execution, numerical and browser verification, and the EOD walkthrough.
 
+## SF-SIM-002 — Configure and replay workloads
+
+On 2026-12-17 the owner authorized independent M03 development. Codex reviewed the existing engine and tracked the remaining work as [workload controls #38](https://github.com/Mahesh1325/scale_forge/issues/38), [timeline metrics #39](https://github.com/Mahesh1325/scale_forge/issues/39) and [overload playback #40](https://github.com/Mahesh1325/scale_forge/issues/40).
+
+The editor maps constant rates, ramps, spikes and repeating intervals to the existing traffic contract. Applying the form preserves the graph, traffic classes, seed and fault schedule. The worker replays the applied workload after results are reset. Saving and reopening uses the existing document format. Lint, type check, 30 tests and the production build passed locally. Edge exercised the bundled worker and reopened a configured spike with 34,000 offered and 30,000 successful requests.
+
 ## SF-SETUP-004 — Configure Supabase and Vercel
 
 On 2026-12-10 the owner reported completing the cloud project connections and requested implementation under [issue #10](https://github.com/Mahesh1325/scale_forge/issues/10). The [Operations record](01-Manual-Setup/SF-SETUP-004.md) identifies the account-backed adapter, runtime checks, migration, actual local verification and outstanding hosted evidence.

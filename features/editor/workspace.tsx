@@ -13,6 +13,7 @@ import { NodeInspector } from './node-inspector'
 import { prepareRunInput } from './run-input'
 import type { Diagnosis } from './simulation-timeline'
 import { SimulationPanel } from './simulation-panel'
+import { WorkloadForm } from './workload-form'
 import { templateNames, useStarterTemplates, type TemplateId } from './starter-canvas'
 
 const library = {
@@ -63,6 +64,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   const [prepared, setPrepared] = useState<RunInput | null>(null)
   const [diagnosis, setDiagnosis] = useState<Diagnosis>()
   const [revision, setRevision] = useState(0)
+  const [workloadKey, setWorkloadKey] = useState(0)
   const graph = draft.graph
   const node = selection?.type === 'node' ? graph.nodes.find(node => node.id === selection.id) : undefined
   const edge = selection?.type === 'edge' ? graph.edges.find(edge => edge.id === selection.id) : undefined
@@ -76,6 +78,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   }
 
   function replaceDraft(input: RunInput, layout: Positions = initialLayout(input.graph)) {
+    setWorkloadKey(value => value + 1)
     setRevision(value => value + 1)
     setDraft(structuredClone(input))
     setPrepared(null)
@@ -213,6 +216,11 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
           <li key={index}>{error}</li>)}</ul> : <p>Architecture is valid.</p>}
       </section>
       <section><h2>Simulation input</h2>
+        <WorkloadForm key={workloadKey} input={draft} onApply={profile => {
+          setDraft(current => ({ ...current, traffic: { ...current.traffic, profile } }))
+          setRevision(value => value + 1)
+          setPrepared(null)
+        }} />
         <button className="editor-action" disabled={errors.length > 0} onClick={() => {
           try {
             setPrepared(prepareRunInput(graph, draft))

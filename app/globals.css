@@ -123,3 +123,5 @@ footer span { font-weight: normal; color: var(--muted); }
   .cards article { padding: 16px 20px; }
   .work { padding-block: 30px; }
 }
+.workload-interval { display: grid; gap: .5rem; min-inline-size: 0; }
+.workload-interval input { width: 100%; }

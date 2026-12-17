@@ -52,6 +52,10 @@ export function SimulationPanel({ input, invalid, onDiagnosis }: {
     }}>Cancel run</button>}
     <p role="status">{notice}</p>
     {result && <>
+      <button className="editor-action" onClick={() => {
+        setResult(null)
+        setNotice('Simulation result cleared. Run simulation to replay the applied workload.')
+      }}>Reset results</button>
       <p>Modeled over {input.durationMs / 1000} s · seed {input.seed}</p>
       <dl className="run-summary">
         {([
