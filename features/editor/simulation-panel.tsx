@@ -4,10 +4,13 @@ import { useEffect, useState } from 'react'
 import type { RunInput, RunResult } from '@/domain/models'
 import { RunController } from '@/worker/controller'
 import { prepareRunInput } from './run-input'
+import { SimulationTimeline, type Diagnosis } from './simulation-timeline'
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
-export function SimulationPanel({ input, invalid }: { input: RunInput; invalid: boolean }) {
+export function SimulationPanel({ input, invalid, onDiagnosis }: {
+  input: RunInput; invalid: boolean; onDiagnosis: (diagnosis: Diagnosis | undefined) => void
+}) {
   const [controller] = useState(() => new RunController())
   const [active, setActive] = useState<string | null>(null)
   const [result, setResult] = useState<RunResult | null>(null)
@@ -15,6 +18,7 @@ export function SimulationPanel({ input, invalid }: { input: RunInput; invalid: 
   useEffect(() => () => controller.dispose(), [controller])
 
   function start() {
+    onDiagnosis(undefined)
     setResult(null)
     try {
       const snapshot = prepareRunInput(input.graph, input)
@@ -65,6 +69,7 @@ export function SimulationPanel({ input, invalid }: { input: RunInput; invalid: 
           <dt>{label}</dt><dd>{value === null ? 'Unavailable' : number.format(value)}</dd>
         </div>)}
       </dl>
+      <SimulationTimeline result={result} onDiagnosis={onDiagnosis} />
     </>}
   </section>
 }

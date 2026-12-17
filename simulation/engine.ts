@@ -122,6 +122,7 @@ function mergeMetrics(previous: NodeMetrics, tick: NodeMetrics): NodeMetrics {
     utilization: budget > 0 ? Math.min(1, processed / budget) : 0,
     offeredRatio: budget > 0 ? finite(offered / budget) : null,
     reasonCounts: reasons,
+    ...(tick.cacheHits === undefined ? {} : { cacheHits: (previous.cacheHits ?? 0) + tick.cacheHits }),
   }
 }
 
@@ -150,29 +151,31 @@ function diagnose(stage: Stage, metrics: NodeMetrics, thresholds: RunInput['sett
   return { state, reasons }
 }
 
+function modeledLatency(succeeded: number, histogram: ReadonlyMap<number, number>, countWork: (work: number) => void): SystemMetrics['latency'] {
+  if (succeeded === 0) return { status: 'noSuccesses', covered: 0, meanMs: null, p95Ms: null }
+  countWork(histogram.size)
+  const delays = [...histogram].sort(([left], [right]) => left - right)
+  let cumulativeMass = 0
+  let meanMs = 0
+  let p95Ms = delays.at(-1)![0]
+  let found = false
+  for (const [delay, mass] of delays) {
+    cumulativeMass += mass
+    meanMs += (mass / succeeded) * delay
+    if (!found && cumulativeMass >= 0.95 * succeeded) {
+      p95Ms = delay
+      found = true
+    }
+  }
+  return { status: 'modeled', covered: succeeded, meanMs: finite(meanMs), p95Ms }
+}
+
 function systemSnapshot(totals: Totals, pending: number, endMs: number, histogram: ReadonlyMap<number, number>, countWork: (work: number) => void): SystemMetrics {
   checkBalance(totals.offered, totals.succeeded + totals.failed + pending)
-  let latency: SystemMetrics['latency'] = { status: 'noSuccesses', covered: 0, meanMs: null, p95Ms: null }
-  if (totals.succeeded > 0) {
-    countWork(histogram.size)
-    const delays = [...histogram].sort(([left], [right]) => left - right)
-    let cumulativeMass = 0
-    let meanMs = 0
-    let p95Ms = delays.at(-1)![0]
-    let found = false
-    for (const [delay, mass] of delays) {
-      cumulativeMass += mass
-      meanMs += (mass / totals.succeeded) * delay
-      if (!found && cumulativeMass >= 0.95 * totals.succeeded) {
-        p95Ms = delay
-        found = true
-      }
-    }
-    latency = { status: 'modeled', covered: totals.succeeded, meanMs: finite(meanMs), p95Ms }
-  }
   return {
     ...totals, pendingAtEnd: pending, acknowledged: 0, asyncCompleted: 0, asyncLost: 0, asyncPendingAtEnd: 0,
-    successfulPerSecond: finite(totals.succeeded / (endMs / 1000)), latency,
+    successfulPerSecond: finite(totals.succeeded / (endMs / 1000)),
+    latency: modeledLatency(totals.succeeded, histogram, countWork),
   }
 }
 
@@ -208,6 +211,8 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
   const ticksPerSample = Math.ceil(ticks / run.settings.maxSamples)
   const totals: Totals = { offered: 0, succeeded: 0, failed: 0 }
   const histogram = new Map<number, number>()
+  const windowHistogram = new Map<number, number>()
+  let interval: Totals = { offered: 0, succeeded: 0, failed: 0 }
   const samples: RunResult['samples'][number][] = []
   const events: RunResult['events'][number][] = []
   const bottlenecks: RunResult['bottlenecks'][number][] = []
@@ -227,7 +232,13 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
   }
   function succeed(parcel: Parcel) {
     totals.succeeded += parcel.mass
+    interval.succeeded += parcel.mass
+    windowHistogram.set(parcel.delayMs, (windowHistogram.get(parcel.delayMs) ?? 0) + parcel.mass)
     histogram.set(parcel.delayMs, (histogram.get(parcel.delayMs) ?? 0) + parcel.mass)
+  }
+  function fail(mass: number) {
+    totals.failed += mass
+    interval.failed += mass
   }
 
   for (let tick = 0; tick < ticks; tick++) {
@@ -266,6 +277,7 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
     }
     const offered = offeredAt(run.traffic.profile, startMs, endMs)
     totals.offered += offered
+    interval.offered += offered
     const ingress: Parcel[] = []
     let allocated = 0
     for (const [index, trafficClass] of classes.entries()) {
@@ -322,7 +334,7 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
       const rejected = closed ? incoming : massOf(retained.rest)
       if (rejected > 0) reasonCounts[closed ? 'offline' : 'capacityRejected'] = rejected
       if (unrouted > 0) reasonCounts.noCacheWriteRoute = unrouted
-      totals.failed += lost + rejected + unrouted
+      fail(lost + rejected + unrouted)
       const stored = massOf(stage.queue)
       checkBalance(before + incoming, processed + stored + rejected + lost)
       const rates = node.kind === 'loadBalancer' ? outgoing.flatMap(edge => {
@@ -333,6 +345,7 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
       }) : []
       const totalWeight = finite(rates.reduce((sum, route) => sum + route.weight, 0))
 
+      let cacheHits = 0
       for (const parcel of service.prefix) {
         const nominal = node.service.capacityOpsPerSecond
         const delay = node.service.serviceDelayMs ?? 1000 / nominal
@@ -342,6 +355,7 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
           else send(outgoing[0], completed)
         } else if (node.kind === 'cache') {
           const hit = completed.mass * node.hitRatio
+          cacheHits += hit
           const miss = completed.mass - hit
           if ((node.hitRatio > 0 && hit <= 0) || (node.hitRatio < 1 && miss <= 0)) {
             throw new Error('The simulation cannot represent a positive cache split.')
@@ -349,7 +363,7 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
           if (hit > 0) succeed({ ...completed, mass: hit })
           if (miss > 0) send(outgoing.find(edge => edge.role === 'cacheMiss')!, { ...completed, mass: miss })
         } else if (rates.length === 0) {
-          totals.failed += completed.mass
+          fail(completed.mass)
           reasonCounts.noHealthyRoute = (reasonCounts.noHealthyRoute ?? 0) + completed.mass
         } else {
           let split = 0
@@ -371,6 +385,7 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
         queueTailMs: stage.rate > 0 ? finite(stored / stage.rate * 1000) : null,
         stageStatus: offline ? 'outage' : stage.rate === 0 ? 'zeroCapacity' : stage.factor < 1 ? 'degraded' : 'available',
         reasonCounts,
+        ...(node.kind === 'cache' ? { cacheHits } : {}),
       }
       const diagnostic = diagnose(stage, signals, run.settings.healthThresholds)
       const signature = [diagnostic.state, ...diagnostic.reasons].join(' ')
@@ -395,6 +410,7 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
       samples.push({
         window,
         system: systemSnapshot(totals, pending, endMs, histogram, countWork),
+        interval: { ...interval, latency: modeledLatency(interval.succeeded, windowHistogram, countWork) },
         nodes: [...windowMetrics.values()].sort((a, b) => ascending(a.nodeId, b.nodeId)),
       })
       const bottleneck = [...windowRisks.values()].sort(compareRisk)[0]
@@ -402,6 +418,8 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
         bottlenecks.push({ ...bottleneck, signals: windowMetrics.get(bottleneck.nodeId)!, window })
       }
       windowMetrics = new Map()
+      windowHistogram.clear()
+      interval = { offered: 0, succeeded: 0, failed: 0 }
       windowRisks = new Map()
       sampleStart = endMs
       onProgress?.(samples.length)

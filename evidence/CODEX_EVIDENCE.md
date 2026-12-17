@@ -228,3 +228,9 @@ On 2026-12-10 the owner reported completing the cloud project connections and re
 On 2026-12-11 the hosted two-user Auth, RLS and persistence suite passed. The operations record includes the results and the pending protected-preview check.
 
 The owner verified both starter templates on the protected preview. The operations record also documents the run-retry correction and final security checks.
+
+## SF-SIM-003 and SF-SIM-004 — Metrics and playback
+
+On 2026-12-17 the owner authorized independent Phase 3 development. Codex implemented [simulation metrics #39](https://github.com/Mahesh1325/scale_forge/issues/39) and [overload playback #40](https://github.com/Mahesh1325/scale_forge/issues/40) on the existing simulation worker. The timeline displays completed windows on a common simulated clock. Pause, reset and keyboard scrubbing select the visible window and its limiting node. The selected window highlights the diagnosed node and explains the state in text.
+
+The engine collects successful delays for each completion window. It calculates p95 from that distribution and preserves cumulative request accounting in the existing result fields. Optional interval metrics keep older stored results readable. Cache hit rate divides actual hits by processed lookups. The numerical test confirms 60 hits out of 80 lookups, a 14 ms modeled p95 and an empty p95 for the following idle window. The browser fixture checks the single API at 600 successful requests/s and 300 queued operations during overload.

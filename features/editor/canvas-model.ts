@@ -1,5 +1,5 @@
 import type { Edge as FlowEdge, Node as FlowNode, XYPosition } from '@xyflow/react'
-import type { Graph, Node } from '../../domain/models.ts'
+import type { Graph, Node, RunResult } from '../../domain/models.ts'
 
 export const nodeLabels = {
   loadBalancer: 'Load balancer',
@@ -9,7 +9,10 @@ export const nodeLabels = {
 } satisfies Record<Node['kind'], string>
 
 export type Positions = Readonly<Record<string, XYPosition>>
-export type InfrastructureNode = FlowNode<{ label: string; kind: Node['kind']; ingress: boolean }, 'infrastructure'>
+export type InfrastructureNode = FlowNode<{
+  label: string; kind: Node['kind']; ingress: boolean
+  health?: RunResult['bottlenecks'][number]['state']
+}, 'infrastructure'>
 
 export function initialLayout(graph: Graph): Positions {
   const depths = new Map([[graph.ingressNodeId, 0]])

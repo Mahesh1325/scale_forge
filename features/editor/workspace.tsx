@@ -11,6 +11,7 @@ import { connectNodes, makeNode, removeEdge, removeNode, setIngress, validateDra
 import { InfrastructureCanvas, infrastructureDragType } from './infrastructure-canvas'
 import { NodeInspector } from './node-inspector'
 import { prepareRunInput } from './run-input'
+import type { Diagnosis } from './simulation-timeline'
 import { SimulationPanel } from './simulation-panel'
 import { WorkloadForm } from './workload-form'
 import { templateNames, useStarterTemplates, type TemplateId } from './starter-canvas'
@@ -61,6 +62,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   const [templateId, setTemplateId] = useState<TemplateId>('single-api')
   const [status, setStatus] = useState('')
   const [prepared, setPrepared] = useState<RunInput | null>(null)
+  const [diagnosis, setDiagnosis] = useState<Diagnosis>()
   const [revision, setRevision] = useState(0)
   const [workloadKey, setWorkloadKey] = useState(0)
   const graph = draft.graph
@@ -69,6 +71,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   const errors = validateDraftGraph(graph)
 
   function applyGraph(next: Graph) {
+    setDiagnosis(undefined)
     setRevision(value => value + 1)
     setDraft(current => ({ ...current, graph: next }))
     setPrepared(null)
@@ -82,6 +85,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
     setSelection(null)
     setPositions(layout)
     setViewportKey(current => current + 1)
+    setDiagnosis(undefined)
   }
 
   function addNode(nodeKind: Node['kind'], position?: XYPosition) {
@@ -110,6 +114,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   }
 
   function deleteNode(id: string) {
+    setDiagnosis(undefined)
     setRevision(value => value + 1)
     setDraft(current => ({
       ...current, graph: removeNode(current.graph, id),
@@ -173,6 +178,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
         <h2>Architecture canvas</h2>
         <ReactFlowProvider key={viewportKey}>
           <InfrastructureCanvas graph={graph} positions={positions} selectedNodeId={node?.id ?? null} selectedEdgeId={edge?.id ?? null}
+            diagnosis={diagnosis}
             onPosition={updates => setPositions(current => ({ ...current, ...updates }))}
             onSelectNode={id => setSelection(id ? { type: 'node', id } : null)}
             onSelectEdge={id => setSelection(id ? { type: 'edge', id } : null)}
@@ -226,7 +232,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
         }}>Validate simulation input</button>
         {prepared && <p>Seed {prepared.seed} · {prepared.durationMs / 1000} seconds · {prepared.graph.nodes.length} nodes</p>}
       </section>
-      <SimulationPanel key={revision} input={draft} invalid={errors.length > 0} />
+      <SimulationPanel key={revision} input={draft} invalid={errors.length > 0} onDiagnosis={setDiagnosis} />
     </div>
   </div>
 }
