@@ -13,6 +13,8 @@ import { NodeInspector } from './node-inspector'
 import { prepareRunInput } from './run-input'
 import type { CanvasHealth } from './simulation-timeline'
 import { FaultSchedule } from './fault-schedule'
+import { PricingForm } from './pricing-form'
+import { withGraph } from '@/cost/provisioned'
 import { SimulationPanel } from './simulation-panel'
 import { WorkloadForm } from './workload-form'
 import { templateNames, useStarterTemplates, type TemplateId } from './starter-canvas'
@@ -74,7 +76,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   function applyGraph(next: Graph) {
     setHealth(undefined)
     setRevision(value => value + 1)
-    setDraft(current => ({ ...current, graph: next }))
+    setDraft(current => withGraph(current, next))
     setPrepared(null)
   }
 
@@ -118,7 +120,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
     setHealth(undefined)
     setRevision(value => value + 1)
     setDraft(current => ({
-      ...current, graph: removeNode(current.graph, id),
+      ...withGraph(current, removeNode(current.graph, id)),
       failures: current.failures.filter(failure => failure.nodeId !== id),
     }))
     setPrepared(null)
@@ -215,6 +217,11 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
       <section><h2>Graph validation</h2>
         {errors.length > 0 ? <ul className="validation-errors">{errors.map((error, index) =>
           <li key={index}>{error}</li>)}</ul> : <p>Architecture is valid.</p>}
+        <PricingForm key={workloadKey} input={draft} onApply={pricing => {
+          setDraft(current => ({ ...current, pricing }))
+          setRevision(value => value + 1)
+          setPrepared(null)
+        }} />
       </section>
       <section><h2>Simulation input</h2>
         <WorkloadForm key={workloadKey} input={draft} onApply={profile => {
@@ -233,12 +240,16 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
         }}>Validate simulation input</button>
         {prepared && <p>Seed {prepared.seed} · {prepared.durationMs / 1000} seconds · {prepared.graph.nodes.length} nodes</p>}
       </section>
-      <SimulationPanel key={'run-' + revision} input={draft} invalid={errors.length > 0} onHealth={setHealth} />
       <FaultSchedule key={'faults-' + workloadKey} input={draft} onChange={failures => {
         setDraft(current => ({ ...current, failures }))
         setRevision(value => value + 1)
         setPrepared(null)
       }} />
+      <SimulationPanel key={'run-' + revision} input={draft} invalid={errors.length > 0} onHealth={setHealth}
+        onApply={next => {
+          replaceDraft(next)
+          setStatus('Applied API replica. Run the updated design or save it in this browser.')
+        }} />
     </div>
   </div>
 }

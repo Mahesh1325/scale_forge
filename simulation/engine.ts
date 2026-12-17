@@ -1,4 +1,5 @@
 import { inputSchema, resultSchema } from '../domain/decode.ts'
+import { estimateCost } from '../cost/provisioned.ts'
 import type { Edge, Node, NodeMetrics, RunInput, RunResult, SystemMetrics, TimeWindow, TrafficProfile } from '../domain/models.ts'
 
 type Parcel = { mass: number; operation: 'read' | 'write'; arrivedMs: number; delayMs: number }
@@ -190,10 +191,16 @@ function compareRisk(a: Risk, b: Risk) {
 }
 
 export function simulate(input: RunInput, onProgress?: (completedSamples: number) => void): RunResult {
-  const run = inputSchema.parse(input)
+  const snapshot = inputSchema.parse(input)
+  const { pricing, ...run } = snapshot
+  const metrics = simulateTraffic(run, onProgress)
+  const cost = estimateCost({ graph: run.graph, pricing, durationMs: run.durationMs }, metrics.summary.succeeded)
+  return resultSchema.parse({ ...metrics, cost })
+}
+
+function simulateTraffic(run: Omit<RunInput, 'pricing'>, onProgress?: (completedSamples: number) => void): Omit<RunResult, 'cost'> {
   if (run.failures.some(failure => failure.slotId !== undefined)) throw new Error('Replica-slot faults are unavailable in this engine.')
   if (run.settings.measurementWindows.length) throw new Error('Custom measurement windows are unavailable in this engine.')
-  if (run.pricing.rates.length || run.pricing.meters.length) throw new Error('Metered cost estimation is unavailable in this engine.')
   if (run.traffic.profile.segments.length + run.traffic.classes.length + run.failures.length > 1024) {
     throw new Error('The simulation supports up to 1,024 traffic segments, classes and faults combined.')
   }
@@ -426,16 +433,11 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
     }
   }
   const summary = samples.at(-1)!.system
-  return resultSchema.parse({
+  return {
     summary,
     nodeSummaries: [...sums.values()].sort((a, b) => ascending(a.nodeId, b.nodeId)),
     samples,
     events: events.sort((a, b) => a.atMs - b.atMs || ascending(a.nodeId, b.nodeId)),
     bottlenecks,
-    cost: {
-      status: 'incomplete', catalogVersion: run.pricing.catalogVersion, currency: 'USD', missingRateKeys: [],
-      lines: [], horizonCents: null, projectedHourlyCents: null, projectedMonthlyCents: null, costPerSuccessUsd: null,
-      costPerSuccessStatus: summary.succeeded > 0 ? 'incomplete' : 'noSuccesses',
-    },
-  })
+  }
 }

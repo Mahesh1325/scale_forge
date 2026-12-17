@@ -55,7 +55,7 @@ export type SystemMetrics = Readonly<{
 }>
 export type Cost = Readonly<{
   status: 'complete' | 'incomplete'; catalogVersion: string; currency: 'USD'; missingRateKeys: readonly string[]
-  lines: readonly Readonly<{ rateKey: string; quantity: string; unit: string; horizonCents: string | null; projectedMonthlyCents: string | null }>[]
+  lines: readonly Readonly<{ resourceId?: string; rateKey: string; quantity: string; unit: string; horizonCents: string | null; projectedMonthlyCents: string | null }>[]
   horizonCents: string | null; projectedHourlyCents: string | null; projectedMonthlyCents: string | null
   costPerSuccessUsd: string | null; costPerSuccessStatus: 'available' | 'noSuccesses' | 'incomplete'
 }>
