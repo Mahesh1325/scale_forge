@@ -70,9 +70,14 @@ export function SimulationTimeline({ result, scheduledFaults, onHealth }: {
   const max = Math.max(1, ...series.map(item => item ?? 0))
   const horizon = result.samples[last].window.endMs
   const x = (index: number) => 300 * result.samples[index].window.endMs / horizon
-  const path = series.flatMap((item, index) => item === null ? [] : [
-    (index === 0 || series[index - 1] === null ? 'M' : 'L') + x(index) + ',' + (90 - 80 * item / max),
-  ]).join(' ')
+  const path = series.map((item, index) => {
+    if (item === null) return ''
+    const y = 90 - 80 * item / max
+    const start = index === 0 || series[index - 1] === null
+      ? 'M' + 300 * result.samples[index].window.startMs / horizon + ',' + y
+      : 'V' + y
+    return start + 'H' + x(index)
+  }).join(' ')
   const selected = value(sample)
   return <section className="simulation-timeline" aria-label="Simulation timeline">
     <h3>Simulation timeline</h3>
@@ -92,11 +97,15 @@ export function SimulationTimeline({ result, scheduledFaults, onHealth }: {
       {result.nodeSummaries.map(row => <option key={row.nodeId}>{row.nodeId}</option>)}
     </select>
     <svg viewBox="0 0 300 100" aria-hidden="true" className="simulation-plot">
+      {[10, 50, 90].map(y => <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="currentColor" opacity=".2" />)}
+      {scheduledFaults.map(fault => <rect key={fault.id} x={300 * fault.startMs / horizon} y="0"
+        width={300 * fault.durationMs / horizon} height="100" fill="#ff9b89" opacity=".2" />)}
       <path d={path} fill="none" stroke="currentColor" strokeWidth="2" />
       <line x1={x(cursor)} x2={x(cursor)} y1="0" y2="100" stroke="white" opacity=".5" />
       {selected !== null && <circle cx={x(cursor)} cy={90 - 80 * selected / max} r="3" fill="currentColor" />}
     </svg>
     <p>0–{format.format(horizon / 1000)} s simulated · vertical scale 0–{format.format(max)}</p>
+    {scheduledFaults.length > 0 && <p>Shaded intervals show scheduled faults.</p>}
     <label>Simulation interval<input type="range" min={0} max={last} value={cursor}
       aria-valuetext={format.format(sample.window.endMs / 1000) + ' seconds simulated'}
       onChange={event => { setPlaying(false); setCursor(Number(event.target.value)) }} /></label>
@@ -107,11 +116,11 @@ export function SimulationTimeline({ result, scheduledFaults, onHealth }: {
       }}>{playing && cursor < last ? 'Pause playback' : 'Play timeline'}</button>
       <button className="editor-action" onClick={() => { setPlaying(false); setCursor(0) }}>Reset timeline</button>
     </div>
-    <p>{format.format(sample.window.startMs / 1000)}–{format.format(sample.window.endMs / 1000)} s · {selected === null
+    <p className="sample-reading">{format.format(sample.window.startMs / 1000)}–{format.format(sample.window.endMs / 1000)} s · {selected === null
       ? metric === 'latency' && sample.interval?.latency.status === 'noSuccesses' ? 'No successful requests' : 'Unavailable'
       : format.format(selected)}</p>
     {node && <p>{node.nodeId} · {format.format(node.utilization * 100)}% utilization · {format.format(node.backlogOps)} queued operations</p>}
-    {diagnosis && <p>{diagnosis.nodeId} · {diagnosis.state} · {diagnosis.reasons.map(reason => reasons[reason] ?? reason).join(', ')}</p>}
+    {diagnosis && <p className="diagnosis">{diagnosis.nodeId} · {diagnosis.state} · {diagnosis.reasons.map(reason => reasons[reason] ?? reason).join(', ')}</p>}
     {faultEvents.length > 0 && <details className="fault-events">
       <summary>Fault events</summary>
       <ol>

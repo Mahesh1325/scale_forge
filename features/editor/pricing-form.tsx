@@ -5,7 +5,7 @@ import type { Node, Pricing, RunInput } from '@/domain/models'
 import { defaultPrices, monthlyCents, monthlyPricing } from '@/cost/provisioned'
 import { nodeLabels } from './canvas-model'
 
-export function PricingForm({ input, onApply }: { input: RunInput; onApply: (pricing: Pricing) => void }) {
+export function PricingForm({ input, onApply, onEdit }: { input: RunInput; onApply: (pricing: Pricing) => void; onEdit: () => void }) {
   const [message, setMessage] = useState('')
   const kinds = Object.keys(nodeLabels) as Node['kind'][]
   const prices = input.pricing.catalogVersion === 'unpriced-v1'
@@ -30,11 +30,11 @@ export function PricingForm({ input, onApply }: { input: RunInput; onApply: (pri
   }
 
   return <form className="editor-fields price-form" aria-label="Illustrative monthly prices" onSubmit={apply}
-    onChange={() => setMessage('Apply prices to use these edits.')}>
+    onChange={() => { onEdit(); setMessage('Apply prices to use these edits.') }}>
     <h2>Monthly pricing</h2>
     <p>Illustrative USD per instance. Leave a price blank for an unknown rate. Enter 0 for a free component.</p>
     {kinds.map(kind => <label key={kind}>{nodeLabels[kind]} (USD/month)
-      <input name={kind} inputMode="decimal" maxLength={15} defaultValue={prices[kind] ?? ''} />
+      <input name={kind} inputMode="decimal" defaultValue={prices[kind] ?? ''} />
     </label>)}
     <button className="editor-action" type="submit">Apply prices</button>
     <p role="status">{message}</p>

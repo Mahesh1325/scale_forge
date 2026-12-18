@@ -6,6 +6,14 @@ import { availableEdgeRoles, connectNodes, makeNode, removeEdge, removeNode, set
 
 const starter = graphSchema.parse(seed.graph)
 
+test('a saved weighted starter can be repaired before running', () => {
+  const draft = structuredClone(starter)
+  draft.nodes.find(node => node.id === 'lb').routing = 'weighted'
+  assert.match(validateDraftGraph(draft).join(' '), /route weight for lb → a/)
+  draft.edges.find(edge => edge.sourceId === 'lb').weight = 1
+  assert.deepEqual(validateDraftGraph(draft), [])
+})
+
 test('adding a replica connects a balance edge and a next edge without mutating the starter', () => {
   const replica = makeNode('api', 'replica')
   const draft = { ...starter, nodes: [...starter.nodes, replica] }

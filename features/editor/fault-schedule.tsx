@@ -37,7 +37,7 @@ export function FaultSchedule({ input, onChange }: {
     setMessage('Scheduled fault for ' + nodeId + '.')
   }
 
-  return <section aria-label="Fault schedule">
+  return <section id="faults" aria-label="Fault schedule">
     <h2>Fault schedule</h2>
     <form className="editor-fields" onSubmit={add}>
       <p>Use 0% capacity for an outage. The run lasts {input.durationMs} ms with {input.stepMs} ms steps.</p>
@@ -53,6 +53,7 @@ export function FaultSchedule({ input, onChange }: {
       <button type="submit" disabled={!input.graph.nodes.length || input.failures.length >= available}>Schedule fault</button>
     </form>
     <p role="status">{message}</p>
+    {!input.failures.length && <p>No faults scheduled. For the storefront demo, take API a offline at 40000 ms for 10000 ms.</p>}
     {input.failures.length > 0 && <ol className="fault-list">
       {[...input.failures].sort((left, right) => left.startMs - right.startMs).map((fault, index) => <li key={fault.id}>
         <span>{fault.nodeId} · {fault.startMs}–{fault.startMs + fault.durationMs} ms · {fault.factor === 0

@@ -51,7 +51,8 @@ function faultThroughput(result: RunResult, startMs: number, endMs: number) {
   return start === undefined || end === undefined ? 'Unavailable' : number.format((end - start) * 1000 / (endMs - startMs))
 }
 
-export function Comparison({ baseline, candidate, proposal, onApply }: {
+export function Comparison({ baseline, candidate, proposal, disabled, onApply }: {
+  disabled: boolean
   baseline: RunResult; candidate: RunResult; proposal: ReplicaProposal; onApply: (input: RunInput) => void
 }) {
   const before = baseline.cost.projectedMonthlyCents
@@ -87,6 +88,6 @@ export function Comparison({ baseline, candidate, proposal, onApply }: {
     </table>
     <p>{delta === null ? 'Complete the pricing catalog to calculate the difference.' :
       `API ${proposal.replicaId} adds ${money(delta.toString())} per month.`}</p>
-    <button className="editor-action" onClick={() => onApply(proposal.input)}>Apply API replica</button>
+    <button className="editor-action run-button" disabled={disabled} onClick={() => onApply(proposal.input)}>Apply API replica</button>
   </div>
 }
