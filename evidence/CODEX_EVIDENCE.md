@@ -2,6 +2,8 @@
 
 This register tracks Codex-assisted development for the GFG 30-Day Codex Challenge. Use the [evidence index](README.md) to find stage material and recording guidelines.
 
+The [SF-CAN-001 build record](04-Build/SF-CAN-001.md) includes the Day 4 preflight, roadmap approval, implementation and verification.
+
 ## Record format
 
 Copy this field list for each significant activity and use a stable task ID as the entry heading. Record actual dates and results. Use `Not available` when metadata is unavailable and `Pending verification` when verification or confirmation is outstanding.
@@ -23,6 +25,10 @@ Copy this field list for each significant activity and use a stable task ID as t
 | Supporting evidence | Relative paths to the records, logs, reports or screenshots |
 | Known limitations | What remains unconfirmed and any limits on interpreting results |
 | Completion status | Current state of the activity and any open item |
+
+## SF-AUTO-001 — Application continuous integration
+
+The [automation record](09-Automate/SF-AUTO-001.md) documents the application CI workflow and its verification.
 
 ## SF-SETUP-001 — Initialize the Codex Evidence Pack
 
@@ -167,7 +173,7 @@ Codex verified [PR #15](https://github.com/Mahesh1325/scale_forge/pull/15) targe
 | Objective | Document repository guidance and approval boundaries for contributors and Codex under [issue #8](https://github.com/Mahesh1325/scale_forge/issues/8). |
 | Codex interface, model and session | Codex desktop. Model and session reference not available. |
 | Original prompt | See the [Plan-stage record](03-Plan/SF-PLAN-004.md) for the request and review decisions. |
-| Human contributions and decisions | The owner specified guide coverage, approved the Phase 6 architecture safeguards, and authorized a Phase 7 commit, push and pull request. Phase 7 merge approval is pending. |
+| Human contributions and decisions | The owner specified guide coverage, approved the Phase 6 architecture safeguards, and authorized a Phase 7 commit, push and pull request. Merge approval was pending at authoring. [PR #16](https://github.com/Mahesh1325/scale_forge/pull/16) merged on December 7, 2026. |
 | Codex contributions | Drafted a root guide linking the approved documents. Mapped instructions to the repository baseline, separated planned checks from current checks, and documented sensitive-operation approval boundaries. |
 | Files created or modified | `AGENTS.md`, `evidence/03-Plan/SF-PLAN-004.md`, `evidence/README.md`, `evidence/CODEX_EVIDENCE.md`. |
 | Git and Project verification | Created `docs/SF-PLAN-004-engineering-guidelines` from synchronized `main` at `12e46ff4c911c4a7e6633c321de9d430a14ffda2`. `gh project item-edit` moved issue #8 from Todo to In Progress. A separate `gh project item-list 6` read confirmed the saved status. |
@@ -188,8 +194,8 @@ Codex verified [PR #15](https://github.com/Mahesh1325/scale_forge/pull/15) targe
 | Math verification | `node --check evidence/03-Plan/SF-PLAN-002-reference.mjs` passed with Node.js v24.19.0. `node evidence/03-Plan/SF-PLAN-002-reference.mjs` verified 27 named numerical vectors, including 125 fractional queue invariant cases and three identical reference replays. |
 | Documentation verification | `git diff --check` passed. A temporary Node.js and Markdown-it 14.1.0 check rendered six changed Markdown files and resolved 59 relative links and anchors. The diff contained no Mermaid changes. Application, browser and deployment checks remain for implementation. |
 | Supporting evidence | [Mathematical specification](../docs/simulation-models.md), [reference vectors and storefront targets](03-Plan/SF-PLAN-002.md), and [executable reference](03-Plan/SF-PLAN-002-reference.mjs). |
-| Pull request | [PR #17](https://github.com/Mahesh1325/scale_forge/pull/17) opened against `main` with `Closes #6` after the staged whitespace check passed. Owner review and squash merge remain pending. |
-| Remaining verification | Verify cross-runtime replay, performance, browser persistence and the deployed storefront after implementation. The squash SHA and Project closure status depend on a later merge. |
+| Pull request | [PR #17](https://github.com/Mahesh1325/scale_forge/pull/17) opened against `main` with `Closes #6` after the staged whitespace check passed. Review was pending at authoring. GitHub records the squash merge on December 9, 2026. |
+| Remaining verification | Verify cross-runtime replay, performance, browser persistence and the deployed storefront after implementation. The later squash commit was `ff0441b3`. Issue #6 is Done. |
 
 ## SF-PLAN-003 — Database schema and data models
 
@@ -201,6 +207,20 @@ With temporary Node tooling, `node supabase/tests/design-history.mjs` passed aga
 
 On 2026-12-09 the owner authorized implementation and a PR for [issue #9](https://github.com/Mahesh1325/scale_forge/issues/9). Codex built the root application, landing and workspace routes. The [Build record](04-Build/SF-BUILD-001.md) documents the prompt, implementation decisions and verification.
 
+## SF-CAN-002 through SF-CAN-010 — Interactive editor
+
+On 2026-12-16 the owner requested completing M02 in dependency order and approved parallel workstreams. The [Day 4 editor record](04-Build/SF-CAN-002-workbench.md) tracks the implementation, verified browser workflow and outstanding simulation and production acceptance.
+
+## SF-SIM-001 and SF-CAN-010
+
+The [worker integration record](04-Build/SF-SIM-001.md) covers the owner decision on PR #35, deterministic execution, numerical and browser verification, and the EOD walkthrough.
+
+## SF-SIM-002 — Configure and replay workloads
+
+On 2026-12-17 the owner authorized independent M03 development. Codex reviewed the existing engine and tracked the remaining work as [workload controls #38](https://github.com/Mahesh1325/scale_forge/issues/38), [timeline metrics #39](https://github.com/Mahesh1325/scale_forge/issues/39) and [overload playback #40](https://github.com/Mahesh1325/scale_forge/issues/40).
+
+The editor maps constant rates, ramps, spikes and repeating intervals to the existing traffic contract. Applying the form preserves the graph, traffic classes, seed and fault schedule. The worker replays the applied workload after results are reset. Saving and reopening uses the existing document format. Lint, type check, 30 tests and the production build passed locally. Edge exercised the bundled worker and reopened a configured spike with 34,000 offered and 30,000 successful requests.
+
 ## SF-SETUP-004 — Configure Supabase and Vercel
 
 On 2026-12-10 the owner reported completing the cloud project connections and requested implementation under [issue #10](https://github.com/Mahesh1325/scale_forge/issues/10). The [Operations record](01-Manual-Setup/SF-SETUP-004.md) identifies the account-backed adapter, runtime checks, migration, actual local verification and outstanding hosted evidence.
@@ -209,4 +229,32 @@ On 2026-12-11 the hosted two-user Auth, RLS and persistence suite passed. The op
 
 The owner verified both starter templates on the protected preview. The operations record also documents the run-retry correction and final security checks.
 
-Owner production verification closed issue #10. The December 15 preflight recorded 10 of 11 M01 issues Done. Phase 1 reached 11 of 11 on December 16 after the CI workflow landed, passed on main, and issue #11 closed as Completed. The [operations record](01-Manual-Setup/SF-SETUP-004.md) links the deployment evidence and GitHub Actions runs.
+Issue #10 closed after owner-reported production verification. The December 15 preflight recorded 10 of 11 M01 issues Done. Phase 1 reached 11 of 11 on December 16 after the CI workflow landed, passed on main, and issue #11 closed as Completed. The [operations record](01-Manual-Setup/SF-SETUP-004.md) links the deployment evidence and GitHub Actions runs.
+
+**SF-DOC-002, December 21, 2026.** The owner requested remediation of [PR #21](https://github.com/Mahesh1325/scale_forge/pull/21) in the studio and Learning Center brief. Codex reconciled the register with main, checked GitHub issue events, commit dates and Actions runs, and separated historical owner reports from anonymous deployment checks. The original model label comes from the historical record. Session metadata and private session output are unavailable for independent review. See [#56](https://github.com/Mahesh1325/scale_forge/issues/56).
+
+## SF-SIM-003 and SF-SIM-004 — Metrics and playback
+
+On 2026-12-17 the owner authorized independent Phase 3 development. Codex implemented [simulation metrics #39](https://github.com/Mahesh1325/scale_forge/issues/39) and [overload playback #40](https://github.com/Mahesh1325/scale_forge/issues/40) on the existing simulation worker. The timeline displays completed windows on a common simulated clock. Pause, reset and keyboard scrubbing select the visible window and its limiting node. The selected window highlights the diagnosed node and explains the state in text.
+
+The engine collects successful delays for each completion window. It calculates p95 from that distribution and preserves cumulative request accounting in the existing result fields. Optional interval metrics keep older stored results readable. Cache hit rate divides actual hits by processed lookups. The numerical test confirms 60 hits out of 80 lookups, a 14 ms modeled p95 and an empty p95 for the following idle window. The browser fixture checks the single API at 600 successful requests/s and 300 queued operations during overload.
+
+The [M03 production verification and owner walkthrough](04-Build/SF-SIM-EOD.md) records the deployed revision, automated results and pending EOD checks.
+
+## SF-COST-001, SF-OPT-001 and SF-COST-002
+
+The owner requested a costed comparison after the approved Phase 4 release. The [storefront comparison](04-Build/SF-COST-001.md) records the pricing scope, Codex implementation, expected numbers and EOD verification. The [automated browser scenario](../e2e/cost.spec.ts) exercises both prices, checks that preview preserves the original graph and reopens the applied design.
+
+## SF-FAIL-001 and SF-FAIL-002 — Scheduled faults and recovery
+
+The owner authorized Phase 4 development using the approved fault and routing model. Codex tracked [fault scheduling #43](https://github.com/Mahesh1325/scale_forge/issues/43) and [fault visualization and storefront recovery #44](https://github.com/Mahesh1325/scale_forge/issues/44). The editor adds validated fault windows to the saved scenario. Timeline controls jump to fault transitions, and the canvas reports node availability independently of bottleneck ranking.
+
+The independent overlap test applies 50% capacity for three seconds with a nested one-second outage. It verifies the effective capacity, rejection, queue loss, backlog, recovery, balanced counts and exact replay. Playwright runs both starters through a saved 40–50 s API outage. The single path serves 0 requests/s during the fault, and the replicated path serves 600 requests/s through the surviving replica. The tests verify outage and recovery labels and total response counts. Owner EOD review covers scheduling a reduced-capacity fault, stepping through both transition boundaries, and explaining why the load balancer reroutes new work while retained work stays in its original queue.
+
+## 2026-12-17 · Integration, QA and documentation
+
+Prompt reference in the Codex IDE conversation, “ScaleForge — Phase 5 Closure and Phase 6 Competition Readiness”, attachment 49645f96-2c85-48dc-a2d4-d02cd4e74891. Model and session identifiers unavailable. The owner authorized squash merging [#49](https://github.com/Mahesh1325/scale_forge/pull/49) at 31316c9 and deferred manual acceptance. Codex verified the deployment, confirmed the cost and outage comparison and closed M05 with three completed items.
+
+- **SF-INT-001 · Build · [#50](https://github.com/Mahesh1325/scale_forge/issues/50)**. Codex revised navigation, inspector routing and unapplied edit handling. Successful reruns restart playback while unsuccessful retries preserve the prior result.
+- **SF-QA-001 · Test · [#51](https://github.com/Mahesh1325/scale_forge/issues/51)**. Codex exercised browser workers, changed capacity, graph repair, narrow layouts, recovery and exact replay. The [verification record](10-Final-Submission/README.md#verification-record) records commands, failures, fixes, measured times and scope.
+- **SF-DOC-001 · Document · [#52](https://github.com/Mahesh1325/scale_forge/issues/52)**. Codex updated the README and assembled the [demo, gap analysis and owner checklist](10-Final-Submission/README.md). [Release and submission #53](https://github.com/Mahesh1325/scale_forge/issues/53), manual acceptance and separate evidence review remain pending.

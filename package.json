@@ -10,17 +10,21 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app components features domain persistence",
-    "typecheck": "next typegen && tsc --noEmit"
+    "lint": "eslint app components features domain persistence simulation worker cost optimization e2e",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"features/editor/*.test.mjs\" \"persistence/*.test.mjs\" \"simulation/*.test.mjs\" \"worker/*.test.mjs\" supabase/tests/documents.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "@xyflow/react": "12.12.1",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/react": "^19",

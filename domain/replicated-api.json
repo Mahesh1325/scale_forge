@@ -1,0 +1,83 @@
+{
+  "slug": "replicated-api",
+  "schema_version": 1,
+  "graph": {
+    "ingressNodeId": "lb",
+    "nodes": [
+      {
+        "id": "lb",
+        "kind": "loadBalancer",
+        "routing": "equal",
+        "service": {
+          "capacityOpsPerSecond": 1200,
+          "queueLimitOps": 0,
+          "serviceDelayMs": 2,
+          "outageQueuePolicy": "drop"
+        }
+      },
+      {
+        "id": "a",
+        "kind": "api",
+        "responseTerminal": false,
+        "service": {
+          "capacityOpsPerSecond": 600,
+          "queueLimitOps": 300,
+          "serviceDelayMs": 20,
+          "outageQueuePolicy": "drop"
+        }
+      },
+      {
+        "id": "b",
+        "kind": "api",
+        "responseTerminal": false,
+        "service": {
+          "capacityOpsPerSecond": 600,
+          "queueLimitOps": 300,
+          "serviceDelayMs": 20,
+          "outageQueuePolicy": "drop"
+        }
+      },
+      {
+        "id": "db",
+        "kind": "database",
+        "responseTerminal": true,
+        "service": {
+          "capacityOpsPerSecond": 1200,
+          "queueLimitOps": 0,
+          "serviceDelayMs": 10,
+          "outageQueuePolicy": "drop"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "lb-a",
+        "sourceId": "lb",
+        "targetId": "a",
+        "role": "balance",
+        "networkDelayMs": 0
+      },
+      {
+        "id": "a-db",
+        "sourceId": "a",
+        "targetId": "db",
+        "role": "next",
+        "networkDelayMs": 0
+      },
+      {
+        "id": "lb-b",
+        "sourceId": "lb",
+        "targetId": "b",
+        "role": "balance",
+        "networkDelayMs": 0
+      },
+      {
+        "id": "b-db",
+        "sourceId": "b",
+        "targetId": "db",
+        "role": "next",
+        "networkDelayMs": 0
+      }
+    ]
+  }
+}

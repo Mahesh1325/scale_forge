@@ -155,6 +155,7 @@ vite.config.ts.timestamp-*
 .turbo
 
 # Nx (https://nx.dev/)
+/test-results/
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs

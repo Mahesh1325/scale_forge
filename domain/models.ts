@@ -43,6 +43,7 @@ export type NodeMetrics = Readonly<{
   lostOps: number; backlogOps: number; queueGrowthOps: number; serviceBudgetOps: number
   utilization: number; offeredRatio: number | null; queueTailMs: number | null
   stageStatus: 'available' | 'degraded' | 'outage' | 'zeroCapacity'; reasonCounts: Readonly<Record<string, number>>
+  cacheHits?: number
 }>
 type Latency = Readonly<{ covered: number } & (
   | { status: 'modeled'; meanMs: number; p95Ms: number }
@@ -54,13 +55,16 @@ export type SystemMetrics = Readonly<{
 }>
 export type Cost = Readonly<{
   status: 'complete' | 'incomplete'; catalogVersion: string; currency: 'USD'; missingRateKeys: readonly string[]
-  lines: readonly Readonly<{ rateKey: string; quantity: string; unit: string; horizonCents: string | null; projectedMonthlyCents: string | null }>[]
+  lines: readonly Readonly<{ resourceId?: string; rateKey: string; quantity: string; unit: string; horizonCents: string | null; projectedMonthlyCents: string | null }>[]
   horizonCents: string | null; projectedHourlyCents: string | null; projectedMonthlyCents: string | null
   costPerSuccessUsd: string | null; costPerSuccessStatus: 'available' | 'noSuccesses' | 'incomplete'
 }>
 export type RunResult = Readonly<{
   summary: SystemMetrics; nodeSummaries: readonly NodeMetrics[]; cost: Cost
-  samples: readonly Readonly<{ window: TimeWindow; system: SystemMetrics; nodes: readonly NodeMetrics[] }>[]
+  samples: readonly Readonly<{
+    window: TimeWindow; system: SystemMetrics; nodes: readonly NodeMetrics[]
+    interval?: Readonly<{ offered: number; succeeded: number; failed: number; latency: Latency }>
+  }>[]
   events: readonly Readonly<{ atMs: number; nodeId: string; kind: 'outage' | 'degradation' | 'recovery' | 'health'; reason: string }>[]
   bottlenecks: readonly Readonly<{ nodeId: string; window: TimeWindow; state: 'healthy' | 'warning' | 'saturated' | 'overloaded' | 'offline'
     reasons: readonly string[]; signals: NodeMetrics }>[]
