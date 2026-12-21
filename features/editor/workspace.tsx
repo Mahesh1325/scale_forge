@@ -1,5 +1,10 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
+import { Icon } from '@/components/icon'
+import { Help } from '@/components/help'
+import { labs, Lesson, steps, Walkthrough, type Lab } from './guide'
+import { experiments, experimentInput, type Experiment } from './experiments'
 import { useMemo, useState, type FormEvent } from 'react'
 import { ReactFlowProvider, type XYPosition } from '@xyflow/react'
 import type { Edge, Graph, Node, RunInput } from '@/domain/models'
@@ -56,14 +61,38 @@ function ConnectionForm({ graph, source, connect }: {
   </form>
 }
 
-function Editor({ initial, templates }: { initial: Graph; templates: NonNullable<ReturnType<typeof useStarterTemplates>> }) {
-  const [draft, setDraft] = useState<RunInput>(() => starterInput(initial))
-  const [positions, setPositions] = useState<Positions>(() => initialLayout(initial))
+function Editor({ initial, templates, lesson }: { initial: Graph; lesson?: Experiment; templates: NonNullable<ReturnType<typeof useStarterTemplates>> }) {
+  const [draft, setDraft] = useState<RunInput>(() => lesson ? experimentInput(lesson) : starterInput(initial))
+  const [lab, setLab] = useState<Lab>('design')
+  const [expanded, setExpanded] = useState(false)
+  const [step, setStep] = useState<number | null>(null)
+  const [showLesson, setShowLesson] = useState(!!lesson)
+
+  function chooseLab(next: Lab) {
+    setLab(next)
+    setExpanded(false)
+  }
+
+  function moveStep(index: number) {
+    if (!steps[index]) {
+      setStep(null)
+      document.getElementById('tour')?.focus()
+      return
+    }
+    setShowLesson(false)
+    setStep(index)
+    chooseLab(steps[index][0])
+    requestAnimationFrame(() => {
+      document.getElementById('walkthrough')?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    })
+  }
+  const [positions, setPositions] = useState<Positions>(() => initialLayout(draft.graph))
   const [viewportKey, setViewportKey] = useState(0)
   const [kind, setKind] = useState<Node['kind']>('loadBalancer')
   const [selection, select] = useState<{ type: 'node' | 'edge'; id: string } | null>(null)
   const [editingItem, setEditingItem] = useState(false)
-  const [templateId, setTemplateId] = useState<TemplateId>('single-api')
+  const [templateId, setTemplateId] = useState<TemplateId>(lesson?.replicated ? 'replicated-api' : 'single-api')
   const [status, setStatus] = useState('')
   const [prepared, setPrepared] = useState<RunInput | null>(null)
   const [health, setHealth] = useState<CanvasHealth>()
@@ -79,6 +108,7 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
 
   function setSelection(next: typeof selection) {
     if (next?.id !== selection?.id || next?.type !== selection?.type) setEditingItem(false)
+    if (next) chooseLab('design')
     select(next)
   }
 
@@ -90,6 +120,8 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   }
 
   function replaceDraft(input: RunInput, layout: Positions = initialLayout(input.graph)) {
+    setShowLesson(false)
+    chooseLab('design')
     setEditingRates(false)
     setEditingTraffic(false)
     setWorkloadKey(value => value + 1)
@@ -172,34 +204,49 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
   }
 
   return <div className="architecture-editor">
-    <nav className="workflow-links" aria-label="Workspace sections">
-      <a href="#design">Design</a><a href="#traffic">Traffic</a><a href="#faults">Faults</a>
-      <a href="#pricing">Pricing</a><a href="#results">Run &amp; compare ↓</a>
+    <nav className="workflow-links" aria-label="Studio tools">
+      {(Object.keys(labs) as Lab[]).map(item => <button key={item} aria-pressed={lab === item}
+        onClick={() => {
+          chooseLab(item)
+          if (window.matchMedia('(max-width: 760px)').matches) {
+            requestAnimationFrame(() => document.getElementById(item)?.focus())
+          }
+        }}><Icon name={item}/>{labs[item]}{item === 'faults' && draft.failures.length > 0 &&
+          <span aria-hidden="true">{draft.failures.length}</span>}</button>)}
+      <a href="#results">Run &amp; results ↓</a>
     </nav>
-    <div className="editor-toolbar" id="design">
+    <div className="editor-toolbar" id="design" tabIndex={-1}>
       <label>Starter<select value={templateId} onChange={event => setTemplateId(event.target.value as TemplateId)}>
         {Object.entries(templateNames).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
       <button onClick={openStarter} disabled={!templates.graphs[templateId]}>Open starter</button>
-      <button onClick={save} disabled={errors.length > 0 || !!pending}>Save design</button>
+      <button onClick={save} disabled={errors.length > 0 || !!pending}><Icon name="save" size={16} />Save design</button>
       <button onClick={reopen}>Reopen saved design</button>
-      <span className="editor-notice">One saved design in this browser. Saving replaces it.</span>
+      <span className="save-note">One local save per browser. Saving replaces it.</span>
+      <button id="tour" onClick={() => moveStep(step === null ? 0 : -1)}>
+        <Icon name="learn" />{step === null ? 'Start tour' : 'Close tour'}</button>
     </div>
+    {step !== null && <Walkthrough index={step} move={moveStep} />}
+    {lesson && showLesson && <Lesson lesson={lesson} close={() => setShowLesson(false)} />}
     <p className="editor-notice">{templates.notice}</p>
     <p className="editor-notice" role="status">{status}</p>
-    <section className="bench" aria-label="Architecture canvas and tools">
-      <aside><h2>Node library</h2><div className="library">
+    <section className={'bench' + (expanded ? ' expanded' : '')} aria-label="Architecture canvas and tools">
+      <aside className="palette"><h2>Components <Help topic="components" label="components" /></h2><div className="library">
         {kinds.map(item => <button key={item} draggable aria-pressed={!selection && kind === item}
           onClick={() => { setKind(item); setSelection(null) }}
           onDragStart={event => {
             event.dataTransfer.setData(infrastructureDragType, item)
             event.dataTransfer.effectAllowed = 'copy'
           }}
-        >{nodeLabels[item]}</button>)}
+         data-kind={item}><Icon name={item} />{nodeLabels[item]}</button>)}
       </div><button className="editor-action" onClick={() => addNode(kind)}>Add {nodeLabels[kind]}</button>
-      <p>Drag onto the grid or choose a type and press Add. Select a node to configure or connect it.</p></aside>
-      <div className="canvas">
-        <h2>Architecture canvas</h2>
+      <p>Drag onto the grid or choose a type and press Add. Select a node to configure or connect it.</p>
+      <a className="lesson-link" href="/learn#experiments" target="_blank"><Icon name="learn" />Six guided experiments ↗</a></aside>
+      <div className="canvas" id="canvas" tabIndex={-1}>
+        <div className="canvas-bar"><h2>Architecture</h2><span>{graph.nodes.length} nodes · {graph.edges.length} routes</span>
+          {health && <a href="#playback">Playback ↓</a>}
+          <button aria-pressed={expanded} onClick={() => setExpanded(!expanded)}><Icon name="expand" size={15} />{expanded ? 'Restore' : 'Expand'}</button>
+        </div>
         <ReactFlowProvider key={viewportKey}>
           <InfrastructureCanvas graph={graph} positions={positions} selectedNodeId={node?.id ?? null} selectedEdgeId={edge?.id ?? null}
             health={health}
@@ -210,8 +257,9 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
         </ReactFlowProvider>
         {graph.nodes.length === 0 && <p>Add a component to start a design.</p>}
       </div>
-      <aside>
-        <h2>Inspector</h2>
+      <aside className="lab-panel">
+        <section hidden={lab !== 'design'} id="inspector" tabIndex={-1}>
+        <h2>Inspector <Help topic="components" label="configuration" /></h2>
         <label className="inspector-target">Inspect node or connection
           <select value={selection ? selection.type + ':' + selection.id : ''} onChange={event => {
             const value = event.target.value
@@ -257,22 +305,13 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
             setSelection(null)
             setStatus('Removed the connection.')
           }}>Remove connection</button>
-        </> : <><h3>{nodeLabels[kind]}</h3><p>{library[kind]}</p></>}
+        </> : <div className="empty-inspector"><Icon name="design" size={26}/><h3>Explore a component</h3>
+          <p>Select a node or connection on the grid or use the list above.</p>
+          <p><strong>{nodeLabels[kind]}</strong> · {library[kind]}</p>
+          <button onClick={() => chooseLab('traffic')}>Configure traffic <Icon name="arrow" size={15}/></button></div>}
         {editingItem && <p>Apply edits before selecting another item to keep your changes.</p>}
-      </aside>
-    </section>
-    <div className="panels">
-      <section id="pricing"><h2>Graph validation</h2>
-        {errors.length > 0 ? <ul className="validation-errors">{errors.map((error, index) =>
-          <li key={index}>{error}</li>)}</ul> : <p>Architecture is valid.</p>}
-        <PricingForm key={workloadKey} input={draft} onEdit={() => setEditingRates(true)} onApply={pricing => {
-          setEditingRates(false)
-          setDraft(current => ({ ...current, pricing }))
-          setRevision(value => value + 1)
-          setPrepared(null)
-        }} />
-      </section>
-      <section id="traffic"><h2>Traffic workload</h2>
+        </section>
+      <section id="traffic" tabIndex={-1} hidden={lab !== 'traffic'}><h2>Traffic workload <Help topic="engine" label="traffic and queues" /></h2>
         <WorkloadForm key={workloadKey} input={draft} onEdit={() => setEditingTraffic(true)} onApply={profile => {
           setEditingTraffic(false)
           setDraft(current => ({ ...current, traffic: { ...current.traffic, profile } }))
@@ -290,11 +329,30 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
         }}>Validate simulation input</button>
         {prepared && <p>Seed {prepared.seed} · {prepared.durationMs / 1000} seconds · {prepared.graph.nodes.length} nodes</p>}
       </section>
-      <FaultSchedule key={'faults-' + workloadKey} input={draft} onChange={failures => {
+      <div hidden={lab !== 'faults'}><FaultSchedule key={'faults-' + workloadKey} input={draft} onChange={failures => {
         setDraft(current => ({ ...current, failures }))
         setRevision(value => value + 1)
         setPrepared(null)
-      }} />
+      }} /></div>
+        <section id="pricing" tabIndex={-1} hidden={lab !== 'pricing'}>
+          <h2>Cost lab <Help topic="cost" label="prices and replicas" /></h2>
+          <p>Apply your rates and run the model. Eligible designs can compare a replica below the timeline.</p>
+          <a href="#results">View results ↓</a>
+        <PricingForm key={workloadKey} input={draft} onEdit={() => setEditingRates(true)} onApply={pricing => {
+          setEditingRates(false)
+          setDraft(current => ({ ...current, pricing }))
+          setRevision(value => value + 1)
+          setPrepared(null)
+        }} />
+      </section>
+
+      </aside>
+    </section>
+    <div id="validation" tabIndex={-1}>
+      {errors.length > 0 && <ul className="validation-errors" role="alert">{errors.map((error, index) =>
+        <li key={index}>{error}</li>)}</ul>}
+    </div>
+    <div className="panels">
       <SimulationPanel key={'run-' + revision} input={draft} invalid={errors.length > 0} pending={pending} onHealth={setHealth}
         onApply={next => {
           replaceDraft(next)
@@ -305,8 +363,10 @@ function Editor({ initial, templates }: { initial: Graph; templates: NonNullable
 }
 
 export function Workspace() {
+  const params = useSearchParams()
+  const lesson = experiments.find(item => item.id === params.get('experiment'))
   const templates = useStarterTemplates()
   if (!templates) return <p role="status">Loading starters…</p>
-  const initial = templates.graphs['single-api'] ?? templates.graphs['replicated-api']
-  return initial ? <Editor initial={initial} templates={templates} /> : <p role="alert">The initial architecture could not be loaded.</p>
+  const initial = templates.graphs[lesson?.replicated ? 'replicated-api' : 'single-api']
+  return initial ? <Editor key={lesson?.id} lesson={lesson} initial={initial} templates={templates} /> : <p role="alert">The initial architecture could not be loaded.</p>
 }

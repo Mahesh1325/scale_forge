@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/components/icon'
 import { useMemo, type DragEvent } from 'react'
 import { Background, Controls, Handle, MarkerType, Position, ReactFlow, useReactFlow } from '@xyflow/react'
 import type { Connection, NodeProps, XYPosition } from '@xyflow/react'
@@ -10,21 +11,27 @@ import type { CanvasHealth } from './simulation-timeline'
 
 export const infrastructureDragType = 'application/x-scaleforge-infrastructure'
 
+const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
+
 function NodeCard({ data, selected }: NodeProps<InfrastructureNode>) {
   return <div className="infrastructure-node" data-kind={data.kind} data-selected={selected}
     data-health={data.health?.diagnosis} data-availability={data.health?.availability}>
     <Handle type="target" position={Position.Top} />
-    <strong>{data.label}</strong>
-    {data.ingress && <span>Ingress</span>}
-    {data.health?.availability && <span>{availabilityLabels[data.health.availability]}</span>}
-    {data.health?.diagnosis && <span>{data.health.diagnosis}</span>}
+    <div className="node-title"><Icon name={data.kind} size={17}/><strong>{data.label}</strong></div>
+    {data.health ? <>
+      <div className="node-reading">{data.health.availability !== 'available' && data.health.availability
+        ? availabilityLabels[data.health.availability] : data.health.diagnosis ?? 'Available'}
+        <span>{number.format(100 * data.health.utilization)}%</span></div>
+      <div className="util"><i style={{width: (100 * data.health.utilization) + '%'}} /></div>
+      <small>{number.format(data.health.backlog)} queued</small>
+    </> : <div className="node-reading">{number.format(data.capacity)} ops/s {data.ingress && <span>Ingress</span>}</div>}
     <Handle type="source" position={Position.Bottom} />
   </div>
 }
 
 const nodeTypes = { infrastructure: NodeCard }
 const availabilityLabels = { available: 'Available', degraded: 'Reduced capacity', outage: 'Unavailable', zeroCapacity: 'Zero capacity' }
-const defaultEdgeOptions = { markerEnd: { type: MarkerType.ArrowClosed, color: '#8ceac6' } }
+const defaultEdgeOptions = { markerEnd: { type: MarkerType.ArrowClosed, color: '#69dbca' } }
 const fitViewOptions = { padding: 0.2, maxZoom: 1.15 }
 
 type Props = {
@@ -68,6 +75,7 @@ export function InfrastructureCanvas({
           selected ? 'selected' : undefined,
           state?.availability && availabilityLabels[state.availability],
           state?.diagnosis,
+          state && number.format(100 * state.utilization) + '% utilized, ' + number.format(state.backlog) + ' queued',
         ].filter(Boolean)
         return {
           ...node, selected, data: { ...node.data, health: state },
@@ -101,7 +109,7 @@ export function InfrastructureCanvas({
       edgesReconnectable={false}
       defaultEdgeOptions={defaultEdgeOptions}
     >
-      <Background />
+      <Background gap={19} size={1.1} color="#364459" />
       <Controls showInteractive={false} />
     </ReactFlow>
   </div>

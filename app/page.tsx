@@ -1,26 +1,28 @@
 import Link from 'next/link'
 import { Topology } from '@/components/topology'
+import { Icon } from '@/components/icon'
 
-const capabilities = [
-  ['⌘', 'Architecture design', 'Trace request paths through load balancers, APIs, caches and databases.'],
-  ['∿', 'Load simulation', 'Explore how bursts, queues and outages affect successful throughput.'],
-  ['◫', 'Cloud-cost intelligence', 'Compare the cost of adding capacity against the service it restores.'],
-  ['↗', 'Replica comparison', 'Replay the same outage with a second API and see how many more requests succeed.'],
-]
 export default function Home() {
-  return <main id="main" className="frame">
+  return <main id="main" className="frame home">
     <section className="hero">
-      <div><p className="eyebrow">System design workbench</p>
-        <h1>Design for load.<br/><em>Before you deploy.</em></h1>
-        <p className="lead">Build a backend, spike the traffic and take a server offline. Compare the requests a replica restores with its estimated monthly cost.</p>
-        <Link className="primary" href="/simulator">Launch Simulator <span aria-hidden="true">↗</span></Link>
-        <p className="launch-note">Start with an editable storefront. No sign-in required.</p>
+      <div><p className="eyebrow"><Icon name="traffic" />System design simulator</p>
+        <h1>Design for load.<br/><em>Find the limit.</em></h1>
+        <p className="lead">Build a backend, triple its traffic and take a server offline. See what breaks and what a second API would cost.</p>
+        <div className="actions"><Link className="primary" href="/simulator">Launch Simulator <Icon name="arrow" /></Link>
+          <Link href="/learn"><Icon name="learn" />Learning Center</Link></div>
+        <p className="launch-note">No sign-in required. Runs in your browser.</p>
       </div><Topology/>
     </section>
-    <section className="capabilities" aria-labelledby="cap-title"><h2 id="cap-title">Inside the simulator</h2>
-      <div className="cards">{capabilities.map(([icon,title,copy]) => <article key={title}>
-        <span className="glyph" aria-hidden="true">{icon}</span><h3>{title}</h3><p>{copy}</p>
-      </article>)}</div>
+    <section className="pathway" aria-labelledby="path-title">
+      <h2 id="path-title">Explore the storefront</h2>
+      <div>{[
+        ['design', 'Design Studio', 'Trace a request from ingress to database.', 'components'],
+        ['traffic', 'Simulation Lab', 'See a 300-operation queue fill in one second.', 'engine'],
+        ['faults', 'Chaos Lab', 'Take an API offline and watch traffic reroute.', 'faults'],
+        ['pricing', 'Cost & Optimization', 'Compare the price of keeping service available.', 'cost'],
+      ].map(([icon, title, copy, topic]) =>
+        <Link key={topic} href={'/learn#' + topic}><Icon name={icon as 'design' | 'traffic' | 'faults' | 'pricing'} size={22} />
+          <h3>{title} <Icon name="arrow" size={15} /></h3><p>{copy}</p></Link>)}</div>
     </section><footer>ScaleForge <span>Design. Simulate. Break. Optimize. Scale.</span></footer>
   </main>
 }

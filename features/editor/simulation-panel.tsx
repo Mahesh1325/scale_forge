@@ -1,5 +1,7 @@
 'use client'
 
+import { Icon } from '@/components/icon'
+import { Help } from '@/components/help'
 import { useEffect, useMemo, useState } from 'react'
 import type { RunInput, RunResult } from '@/domain/models'
 import { RunController } from '@/worker/controller'
@@ -52,30 +54,22 @@ export function SimulationPanel({ input, invalid, pending, onHealth, onApply }: 
     }
   }
 
-  return <section id="results" className="simulation-results" aria-label="Simulation results">
-    <h2>Simulation results</h2>
-    {invalid && <p>Resolve the <a href="#pricing">graph validation errors</a> before running.</p>}
-    {pending && <p>Apply your {pending} edits before running or saving. Results reflect the last applied settings.</p>}
-    {!invalid && !pending && !result && !active && <p>Run the current design to inspect throughput, queues and estimated costs.</p>}
-    <button className="editor-action run-button" disabled={invalid || !!pending || !!active} onClick={() => start()}>Run simulation</button>
+  return <section id="results" tabIndex={-1} className="simulation-results" aria-label="Simulation results">
+    <div className="run-bar">
+      <h2><Icon name="traffic"/>Simulation results <Help topic="metrics" label="performance metrics" /></h2>
+      <span><Icon name="clock" size={15}/>{input.durationMs / 1000} s · {input.stepMs} ms steps · seed {input.seed}</span>
+      <button className="editor-action run-button" disabled={invalid || !!pending || !!active} onClick={() => start()}><Icon name="play" size={15} />Run simulation</button>
     {active && <button className="editor-action" onClick={() => {
       controller.cancel(active)
       setActive(null)
       setNotice('Simulation cancelled.')
     }}>Cancel run</button>}
+    </div>
+    {invalid && <p>Resolve the <a href="#validation">graph validation errors</a> before running.</p>}
+    {pending && <p>Apply your {pending} edits before running or saving. Results reflect the last applied settings.</p>}
+    {!invalid && !pending && !result && !active && <p className="run-hint">Ready to simulate. Run the starter to see where traffic slows down, or set your own rates in Simulation Lab.</p>}
     <p role="status">{notice}</p>
     {result && <>
-      <button className="editor-action" disabled={!!active} onClick={() => {
-        setCandidate(null)
-        setResult(null)
-        setNotice('Simulation result cleared. Run simulation to replay the applied workload.')
-      }}>Reset results</button>
-      <p>Modeled over {input.durationMs / 1000} s · seed {input.seed} · {input.engineVersion}</p>
-      <details className="model-note"><summary>How to read these estimates</summary>
-        <p>Traffic moves through bounded queues in {input.stepMs} ms steps. Latency includes retained queue time and
-          modeled service and link delays for successful requests. The model excludes within-step waiting and random network variation.
-          Utilization is processed work divided by available capacity. Pending work is still queued when the run ends.</p>
-      </details>
       <div className="result-columns">
         <dl className="run-summary">
           {([
@@ -89,17 +83,29 @@ export function SimulationPanel({ input, invalid, pending, onHealth, onApply }: 
             <dt>{label}</dt><dd>{value === null ? 'Unavailable' : number.format(value)}</dd>
           </div>)}
         </dl>
-        <CostBreakdown result={result} />
         <SimulationTimeline key={playbackId} result={result} onHealth={onHealth} scheduledFaults={input.failures} />
       </div>
-      {proposal && <div className="replica-review">
-        <h3>Evaluate a second API</h3>
+      <div className="result-details">
+      <CostBreakdown result={result} />
+      {proposal ? <div className="replica-review" id="comparison" tabIndex={-1}>
+        <h3>Evaluate a second API <Help topic="cost" label="the replica recommendation" /></h3>
         <p>API {proposal.sourceId} rejected {number.format(proposal.rejected)} operations at capacity.
           {' '}The load balancer had no healthy route for {number.format(proposal.unavailable)} requests.</p>
         <p>Try an identical replica with equal routing. Compare the simulated outcomes before applying the change.</p>
         {!candidate && <button className="editor-action run-button" disabled={!!active || !!pending} onClick={() => start(true)}>Compare with replica</button>}
         {candidate && <Comparison baseline={result} candidate={candidate} proposal={proposal} disabled={!!pending || !!active} onApply={onApply} />}
-      </div>}
+      </div> : <div className="replica-review"><h3>Architecture review</h3>
+        <p>Automatic comparison needs one active API behind an equal-routing balancer and evidence of capacity rejection or a lost route.</p>
+        <a href="/learn#cost" target="_blank">How recommendations work ↗</a></div>}
+      </div>
+      <div className="model-meta"><button disabled={!!active} onClick={() => {
+        setCandidate(null)
+        setResult(null)
+        setNotice('Simulation result cleared. Run simulation to replay the applied workload.')
+      }}>Reset results</button>
+      <details><summary>How to read these estimates</summary><p>{input.engineVersion} models aggregate work in {input.stepMs} ms steps.
+      Latency includes queue time across steps, service and link delays. It excludes waiting inside a step and random variation.
+      Pending requests remain in queues at the end. Playback speed affects only the display.</p></details></div>
     </>}
   </section>
 }

@@ -28,6 +28,7 @@ test('recover from unavailable starters, corrupt storage and invalid prices at 3
   await expect(page.getByLabel('Route weight')).toHaveValue('1')
   await page.getByLabel('Route weight').fill('2')
   await button('Apply weight').press('Enter')
+  await page.getByRole('button', { name: 'Cost & Optimization', exact: true }).click()
   const price = page.getByLabel('API server (USD/month)')
   await price.fill('123456789012.345')
   await button('Apply prices').click()

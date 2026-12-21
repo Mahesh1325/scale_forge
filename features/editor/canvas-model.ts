@@ -10,11 +10,13 @@ export const nodeLabels = {
 
 export type Positions = Readonly<Record<string, XYPosition>>
 export type NodeHealth = Readonly<{
+  utilization: number
+  backlog: number
   diagnosis?: RunResult['bottlenecks'][number]['state']
   availability?: NodeMetrics['stageStatus']
 }>
 export type InfrastructureNode = FlowNode<{
-  label: string; kind: Node['kind']; ingress: boolean; health?: NodeHealth
+  label: string; capacity: number; kind: Node['kind']; ingress: boolean; health?: NodeHealth
 }, 'infrastructure'>
 
 export function initialLayout(graph: Graph): Positions {
@@ -46,7 +48,7 @@ export function toCanvas(graph: Graph, positions: Positions = {}): { nodes: Infr
     id: node.id,
     type: 'infrastructure' as const,
     position: Object.hasOwn(positions, node.id) ? { ...positions[node.id] } : { x: 0, y: index * 112 },
-    data: { label: nodeLabels[node.kind] + ' · ' + node.id, kind: node.kind, ingress: node.id === graph.ingressNodeId },
+    data: { capacity: node.service.capacityOpsPerSecond, label: nodeLabels[node.kind] + ' · ' + node.id, kind: node.kind, ingress: node.id === graph.ingressNodeId },
     ariaLabel: nodeLabels[node.kind] + ', ID ' + node.id + (node.id === graph.ingressNodeId ? ', ingress' : ''),
   }))
   const edges = graph.edges.map(edge => ({
