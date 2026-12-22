@@ -173,7 +173,7 @@ Codex verified [PR #15](https://github.com/Mahesh1325/scale_forge/pull/15) targe
 | Objective | Document repository guidance and approval boundaries for contributors and Codex under [issue #8](https://github.com/Mahesh1325/scale_forge/issues/8). |
 | Codex interface, model and session | Codex desktop. Model and session reference not available. |
 | Original prompt | See the [Plan-stage record](03-Plan/SF-PLAN-004.md) for the request and review decisions. |
-| Human contributions and decisions | The owner specified guide coverage, approved the Phase 6 architecture safeguards, and authorized a Phase 7 commit, push and pull request. Phase 7 merge approval is pending. |
+| Human contributions and decisions | The owner specified guide coverage, approved the Phase 6 architecture safeguards, and authorized a Phase 7 commit, push and pull request. Merge approval was pending at authoring. [PR #16](https://github.com/Mahesh1325/scale_forge/pull/16) merged on December 7, 2026. |
 | Codex contributions | Drafted a root guide linking the approved documents. Mapped instructions to the repository baseline, separated planned checks from current checks, and documented sensitive-operation approval boundaries. |
 | Files created or modified | `AGENTS.md`, `evidence/03-Plan/SF-PLAN-004.md`, `evidence/README.md`, `evidence/CODEX_EVIDENCE.md`. |
 | Git and Project verification | Created `docs/SF-PLAN-004-engineering-guidelines` from synchronized `main` at `12e46ff4c911c4a7e6633c321de9d430a14ffda2`. `gh project item-edit` moved issue #8 from Todo to In Progress. A separate `gh project item-list 6` read confirmed the saved status. |
@@ -194,8 +194,8 @@ Codex verified [PR #15](https://github.com/Mahesh1325/scale_forge/pull/15) targe
 | Math verification | `node --check evidence/03-Plan/SF-PLAN-002-reference.mjs` passed with Node.js v24.19.0. `node evidence/03-Plan/SF-PLAN-002-reference.mjs` verified 27 named numerical vectors, including 125 fractional queue invariant cases and three identical reference replays. |
 | Documentation verification | `git diff --check` passed. A temporary Node.js and Markdown-it 14.1.0 check rendered six changed Markdown files and resolved 59 relative links and anchors. The diff contained no Mermaid changes. Application, browser and deployment checks remain for implementation. |
 | Supporting evidence | [Mathematical specification](../docs/simulation-models.md), [reference vectors and storefront targets](03-Plan/SF-PLAN-002.md), and [executable reference](03-Plan/SF-PLAN-002-reference.mjs). |
-| Pull request | [PR #17](https://github.com/Mahesh1325/scale_forge/pull/17) opened against `main` with `Closes #6` after the staged whitespace check passed. Owner review and squash merge remain pending. |
-| Remaining verification | Verify cross-runtime replay, performance, browser persistence and the deployed storefront after implementation. The squash SHA and Project closure status depend on a later merge. |
+| Pull request | [PR #17](https://github.com/Mahesh1325/scale_forge/pull/17) opened against `main` with `Closes #6` after the staged whitespace check passed. Review was pending at authoring. GitHub records the squash merge on December 9, 2026. |
+| Remaining verification | Verify cross-runtime replay, performance, browser persistence and the deployed storefront after implementation. The later squash commit was `ff0441b3`. Issue #6 is Done. |
 
 ## SF-PLAN-003 — Database schema and data models
 
@@ -228,6 +228,10 @@ On 2026-12-10 the owner reported completing the cloud project connections and re
 On 2026-12-11 the hosted two-user Auth, RLS and persistence suite passed. The operations record includes the results and the pending protected-preview check.
 
 The owner verified both starter templates on the protected preview. The operations record also documents the run-retry correction and final security checks.
+
+Issue #10 closed after owner-reported production verification. The December 15 preflight recorded 10 of 11 M01 issues Done. Phase 1 reached 11 of 11 on December 16 after the CI workflow landed, passed on main, and issue #11 closed as Completed. The [operations record](01-Manual-Setup/SF-SETUP-004.md) links the deployment evidence and GitHub Actions runs.
+
+**SF-DOC-002, December 21, 2026.** The owner requested remediation of [PR #21](https://github.com/Mahesh1325/scale_forge/pull/21) in the studio and Learning Center brief. Codex reconciled the register with main, checked GitHub issue events, commit dates and Actions runs, and separated historical owner reports from anonymous deployment checks. The original model label comes from the historical record. Session metadata and private session output are unavailable for independent review. See [#56](https://github.com/Mahesh1325/scale_forge/issues/56).
 
 ## SF-SIM-003 and SF-SIM-004 — Metrics and playback
 
