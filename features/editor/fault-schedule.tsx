@@ -1,5 +1,6 @@
 'use client'
 
+import { Help } from '@/components/help'
 import { useState, type FormEvent } from 'react'
 import type { Failure, RunInput } from '@/domain/models'
 import { nodeLabels } from './canvas-model'
@@ -37,8 +38,8 @@ export function FaultSchedule({ input, onChange }: {
     setMessage('Scheduled fault for ' + nodeId + '.')
   }
 
-  return <section id="faults" aria-label="Fault schedule">
-    <h2>Fault schedule</h2>
+  return <section tabIndex={-1} id="faults" aria-label="Fault schedule">
+    <h2>Fault schedule <Help topic="faults" label="outages and recovery" /></h2>
     <form className="editor-fields" onSubmit={add}>
       <p>Use 0% capacity for an outage. The run lasts {input.durationMs} ms with {input.stepMs} ms steps.</p>
       <label>Affected node<select name="faultNode" required>

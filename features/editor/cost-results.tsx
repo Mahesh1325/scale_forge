@@ -68,7 +68,10 @@ export function Comparison({ baseline, candidate, proposal, disabled, onApply }:
     ['Estimated p95 (ms)', result => result.summary.latency.p95Ms === null ? 'Unavailable' : number.format(result.summary.latency.p95Ms)],
     ['Successes with modeled latency', result => number.format(result.summary.latency.covered)],
     ['Monthly estimate', result => money(result.cost.projectedMonthlyCents)],
-    ['USD per success', result => perRequest(result.cost)],
+    ['USD per success (approx.)', result => {
+      const value = result.cost.costPerSuccessUsd
+      return value === null ? perRequest(result.cost) : '$' + Number(value).toPrecision(3)
+    }],
   ]
   for (const fault of proposal.input.failures.filter(item => item.nodeId === proposal.sourceId)) {
     const end = fault.startMs + fault.durationMs
@@ -86,6 +89,9 @@ export function Comparison({ baseline, candidate, proposal, disabled, onApply }:
         <th scope="row">{label}</th><td>{read(baseline)}</td><td>{read(candidate)}</td>
       </tr>)}</tbody>
     </table>
+    <details><summary>Unit costs at model precision</summary>
+      <p>Original {perRequest(baseline.cost)} · With replica {perRequest(candidate.cost)}</p>
+    </details>
     <p>{delta === null ? 'Complete the pricing catalog to calculate the difference.' :
       `API ${proposal.replicaId} adds ${money(delta.toString())} per month.`}</p>
     <button className="editor-action run-button" disabled={disabled} onClick={() => onApply(proposal.input)}>Apply API replica</button>

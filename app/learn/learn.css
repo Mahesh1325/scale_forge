@@ -1,0 +1,36 @@
+.learn { display: grid; grid-template-columns: 240px minmax(0,1fr); align-items: start; gap: 7%; padding-block: 48px; }
+.learn nav { position: sticky; top: 20px; display: grid; gap: 4px; max-height: calc(100vh - 40px); overflow: auto; }
+.learn nav .eyebrow { margin: 8px 10px 20px; }
+.learn nav a { padding: 9px; color: var(--muted); border-radius: 6px; }
+.learn nav span { font: 12px var(--mono); margin-right: 14px; color: var(--mint); }
+.learn nav a:is(:hover,:focus) { background: var(--raised); color: white; }
+.learn article { max-width: 85ch; font-size: 17px; line-height: 1.7; }
+.learn article > section { padding-bottom: 48px; scroll-margin-top: 32px; }
+.learn article > section + section { padding-top: 36px; border-top: 1px solid var(--line); }
+.learn h1,.learn h2 { margin-top: 14px; }
+.learn h2 { font-size: clamp(26px,3vw,38px); }
+.learn h3,.lesson-grid a { display: flex; align-items: center; gap: 10px; margin-top: 24px; }
+.learn h3 svg { color: var(--mint); }
+.learn p,.learn ol,.learn dl { margin: 14px 0; }
+.learn ol { padding-left: 24px; list-style: decimal; }
+.learn li { margin-bottom: 12px; }
+.learn li::marker { color: var(--mint); }
+.learn code { font: 15px/1.8 var(--mono); color: var(--mint); padding: 15px 20px; display: block; background: var(--panel); border-left: 3px solid; }
+.learn dl > div { padding-block: 14px; border-top: 1px solid var(--line); }
+.learn dt { color: var(--ink); font-weight: 600; }
+.learn dd { color: var(--muted); }
+.lesson-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.lesson-grid section { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); padding: 22px; border-radius: 12px; font-size: 15px; }
+.lesson-grid h3 { margin-top: 12px; }
+.lesson-grid p { margin: 8px 0; }
+.lesson-grid details { margin: 8px 0 24px; }
+.lesson-grid a { margin-top: auto; color: var(--ink); font-weight: 600; }
+.lesson-grid a:hover { color: var(--mint); }
+@media (max-width: 950px) {
+  .learn { display: block; padding-top: 20px; }
+  .learn nav { position: static; display: flex; flex-wrap: wrap; margin-bottom: 30px; max-height: none; font-size: 14px; }
+  .learn nav .eyebrow { width: 100%; margin-bottom: 4px; }
+  .learn nav a { padding: 5px; }
+  .learn nav span { display: none; }
+}
+@media (max-width: 650px) { .lesson-grid { grid-template-columns: 1fr; } }

@@ -47,6 +47,7 @@ test('edit, validate, save, reload and replay using actual browser workers', asy
 test('apply a timed spike, reopen it and replay the same workload', async ({ page }) => {
   const readExchange = await captureWorkerExchange(page)
   await page.goto('/simulator')
+  await page.getByRole('button', { name: 'Simulation Lab', exact: true }).click()
   const workload = page.getByRole('form', { name: 'Traffic workload' })
   const spike = workload.getByRole('group', { name: 'Interval 2' })
   await spike.getByLabel('Start (ms)').fill('19000')
@@ -62,6 +63,7 @@ test('apply a timed spike, reopen it and replay the same workload', async ({ pag
   await page.getByRole('button', { name: 'Save design' }).click()
   await page.reload()
   await page.getByRole('button', { name: 'Reopen saved design' }).click()
+  await page.getByRole('button', { name: 'Simulation Lab', exact: true }).click()
   await expect(spike.getByLabel('End rate (requests/s)')).toHaveValue('700')
 
   const result = page.getByRole('region', { name: 'Simulation results' })
