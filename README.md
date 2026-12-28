@@ -69,4 +69,8 @@ See the [MIT license](LICENSE).
 
 ## Limits
 
-The model uses acyclic request paths, bounded queues and fixed service delays. Throughput and latency are estimates. Prices are illustrative USD per provisioned instance for a 730-hour month. A missing rate makes the total incomplete. Usage fees, transfer charges and actual cloud bills are outside this model. The recommendation evaluates an eligible single-API path. It cannot establish an optimal architecture for arbitrary graphs.
+The model uses acyclic request paths, bounded queues and fixed service delays. Throughput and latency are estimates. The recommendation evaluates an eligible single-API path.
+
+In **Cost & Optimization**, choose **Fetch cloud prices** to compare current USD on-demand Linux VM list rates from AWS, Azure, and Google Cloud. Apply a provider and run the simulation. Each graph node represents one self-managed 2-vCPU, 8-GiB VM using the displayed SKU and US region. Monthly estimates use 730 hours, with each VM rounded to cents before totaling. Storage, managed services, usage, network transfer, and discounts are outside this estimate. Saved designs retain the applied rates and fetch timestamp for replay. Refresh and apply again to use a newer price. Manual prices and the guided demo remain available.
+
+AWS and Azure need no pricing credentials. For Google Cloud, enable the Cloud Billing API in a Google Cloud project and set the server-side `GOOGLE_CLOUD_PRICING_API_KEY`. See [Google Cloud Pricing API setup](https://docs.cloud.google.com/billing/docs/how-to/get-pricing-information-api).

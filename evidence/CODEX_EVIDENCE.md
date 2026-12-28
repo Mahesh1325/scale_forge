@@ -258,3 +258,9 @@ Prompt reference in the Codex IDE conversation, “ScaleForge — Phase 5 Closur
 ## SF-UX-001 — Workspace, learning and acceptance preparation
 
 On 2026-12-21 the owner requested “ScaleForge — Premium Immersive UI/UX and Interactive Learning Center” in the IDE, attachment 181fa69c-74a3-48fa-ba6d-f8a38ab60c3e. Model and session identifiers unavailable. The owner kept manual acceptance for the revised interface and reserved merge approval. Codex opened [#55](https://github.com/Mahesh1325/scale_forge/issues/55) on [Project #6](https://github.com/users/Mahesh1325/projects/6), audited the public app, implemented the studio, tour, playback and lessons and wrote the [owner workshop](../docs/owner-learning.md). The [audit and verification log](04-Build/SF-UX-001.md) distinguishes local observations from deployment and manual acceptance. Evidence reconciliation is a [separate review](https://github.com/Mahesh1325/scale_forge/pull/21) tracked in [#56](https://github.com/Mahesh1325/scale_forge/issues/56). No new merge, submission or owner sign-off is recorded here.
+
+## SF-ENH-001 — Local production enhancements
+
+On 2026-12-23 the owner accepted the Phase 0 audit and authorized sequential, local-only implementation. Codex prepared the review branch from verified GitHub main and recorded the [requirements checklist and verification](04-Build/SF-ENH-001.md). The report links the original prompt and records stage decisions, actual test results and outstanding acceptance.
+
+On 2026-12-28 the owner asked Codex to finish and push the day's changes and source current prices for AWS, Azure and other major clouds. Codex wired the Cost Lab to official provider feeds and verified the AWS and Azure outputs. The [branch handoff](04-Build/SF-ENH-001.md#2026-12-28-branch-handoff) records cost assumptions, Google Cloud configuration and test results. [Draft PR #59](https://github.com/Mahesh1325/scale_forge/pull/59) is pending owner review.

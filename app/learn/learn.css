@@ -3,7 +3,7 @@
 .learn nav .eyebrow { margin: 8px 10px 20px; }
 .learn nav a { padding: 9px; color: var(--muted); border-radius: 6px; }
 .learn nav span { font: 12px var(--mono); margin-right: 14px; color: var(--mint); }
-.learn nav a:is(:hover,:focus) { background: var(--raised); color: white; }
+.learn nav a:is(:hover,:focus) { background: var(--raised); color: var(--ink); }
 .learn article { max-width: 85ch; font-size: 17px; line-height: 1.7; }
 .learn article > section { padding-bottom: 48px; scroll-margin-top: 32px; }
 .learn article > section + section { padding-top: 36px; border-top: 1px solid var(--line); }

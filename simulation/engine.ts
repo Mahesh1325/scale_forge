@@ -1,11 +1,13 @@
 import { inputSchema, resultSchema } from '../domain/decode.ts'
 import { estimateCost } from '../cost/provisioned.ts'
-import type { Edge, Node, NodeMetrics, RunInput, RunResult, SystemMetrics, TimeWindow, TrafficProfile } from '../domain/models.ts'
+import type { Edge, Node, NodeMetrics, RunInput, RunResult, SystemMetrics, TimeWindow } from '../domain/models.ts'
+import { offeredInWindow } from './traffic.ts'
 
 type Parcel = { mass: number; operation: 'read' | 'write'; arrivedMs: number; delayMs: number }
 type ReasonCounts = Record<string, number>
 type Diagnosis = RunResult['bottlenecks'][number]['state']
 type Totals = { offered: number; succeeded: number; failed: number }
+type Progress = (completedSamples: number, sample: RunResult['samples'][number]) => void
 type Stage = {
   node: Node
   incoming: Edge[]
@@ -30,30 +32,6 @@ function checkBalance(total: number, accounted: number) {
   if (Math.abs(total - accounted) > tolerance(total)) {
     throw new Error('The simulation could not account for all request mass within its numeric tolerance.')
   }
-}
-
-function integral(segments: TrafficProfile['segments'], startMs: number, endMs: number) {
-  let mass = 0
-  for (const segment of segments) {
-    const left = Math.max(startMs, segment.startMs)
-    const right = Math.min(endMs, segment.endMs)
-    if (right <= left) continue
-    const rate = (ms: number) => segment.startRps +
-      (segment.endRps - segment.startRps) * ((ms - segment.startMs) / (segment.endMs - segment.startMs))
-    mass += (rate(left) + rate(right)) * (right - left) / 2000
-  }
-  return mass
-}
-
-function offeredAt(profile: TrafficProfile, startMs: number, endMs: number) {
-  if (profile.kind === 'segments') return integral(profile.segments, startMs, endMs)
-  const period = profile.periodMs
-  const first = startMs % period
-  const firstEnd = Math.min(period, first + endMs - startMs)
-  const remaining = endMs - startMs - (firstEnd - first)
-  return integral(profile.segments, first, firstEnd) +
-    Math.floor(remaining / period) * integral(profile.segments, 0, period) +
-    integral(profile.segments, 0, remaining % period)
 }
 
 function topology(graph: RunInput['graph']) {
@@ -190,7 +168,7 @@ function compareRisk(a: Risk, b: Risk) {
     b.signals.utilization - a.signals.utilization || ascending(a.nodeId, b.nodeId)
 }
 
-export function simulate(input: RunInput, onProgress?: (completedSamples: number) => void): RunResult {
+export function simulate(input: RunInput, onProgress?: Progress): RunResult {
   const snapshot = inputSchema.parse(input)
   const { pricing, ...run } = snapshot
   const metrics = simulateTraffic(run, onProgress)
@@ -198,7 +176,7 @@ export function simulate(input: RunInput, onProgress?: (completedSamples: number
   return resultSchema.parse({ ...metrics, cost })
 }
 
-function simulateTraffic(run: Omit<RunInput, 'pricing'>, onProgress?: (completedSamples: number) => void): Omit<RunResult, 'cost'> {
+function simulateTraffic(run: Omit<RunInput, 'pricing'>, onProgress?: Progress): Omit<RunResult, 'cost'> {
   if (run.failures.some(failure => failure.slotId !== undefined)) throw new Error('Replica-slot faults are unavailable in this engine.')
   if (run.settings.measurementWindows.length) throw new Error('Custom measurement windows are unavailable in this engine.')
   if (run.traffic.profile.segments.length + run.traffic.classes.length + run.failures.length > 1024) {
@@ -282,7 +260,7 @@ function simulateTraffic(run: Omit<RunInput, 'pricing'>, onProgress?: (completed
       if (bucket) bucket.push(moved)
       else deliveries.set(edge.id, [moved])
     }
-    const offered = offeredAt(run.traffic.profile, startMs, endMs)
+    const offered = offeredInWindow(run.traffic.profile, startMs, endMs)
     totals.offered += offered
     interval.offered += offered
     const ingress: Parcel[] = []
@@ -414,12 +392,13 @@ function simulateTraffic(run: Omit<RunInput, 'pricing'>, onProgress?: (completed
     if ((tick + 1) % ticksPerSample === 0 || tick + 1 === ticks) {
       const window: TimeWindow = { startMs: sampleStart, endMs }
       // System counts and latency are cumulative through endMs. Node work is per chart window.
-      samples.push({
+      const sample: RunResult['samples'][number] = {
         window,
         system: systemSnapshot(totals, pending, endMs, histogram, countWork),
         interval: { ...interval, latency: modeledLatency(interval.succeeded, windowHistogram, countWork) },
         nodes: [...windowMetrics.values()].sort((a, b) => ascending(a.nodeId, b.nodeId)),
-      })
+      }
+      samples.push(sample)
       const bottleneck = [...windowRisks.values()].sort(compareRisk)[0]
       if (bottleneck) {
         bottlenecks.push({ ...bottleneck, signals: windowMetrics.get(bottleneck.nodeId)!, window })
@@ -429,7 +408,7 @@ function simulateTraffic(run: Omit<RunInput, 'pricing'>, onProgress?: (completed
       interval = { offered: 0, succeeded: 0, failed: 0 }
       windowRisks = new Map()
       sampleStart = endMs
-      onProgress?.(samples.length)
+      onProgress?.(samples.length, sample)
     }
   }
   const summary = samples.at(-1)!.system

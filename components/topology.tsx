@@ -7,11 +7,11 @@ function Stack({ x, y, color, layers, label }: {
   x: number; y: number; color: string; layers: number; label: string
 }) {
   return <g transform={'translate(' + x + ' ' + y + ')'} color={color}>
-    <path d="M-53 6 0 33 53 6 0-21Z" fill="#050912" stroke="currentColor" strokeOpacity=".32" />
+    <path d="M-53 6 0 33 53 6 0-21Z" fill="var(--base)" stroke="currentColor" strokeOpacity=".32" />
     {Array.from({length: layers}, (_, i) => <g key={i} transform={'translate(0 ' + -i * 16 + ')'}>
-      <path d="M-46 -12 0 11 46 -12V0L0 23-46 0Z" fill="#101829" stroke="currentColor"/>
+      <path d="M-46 -12 0 11 46 -12V0L0 23-46 0Z" fill="var(--node-bg)" stroke="currentColor"/>
       <path d="M-46 -12 0 11V23L-46 0Z" fill="currentColor" opacity=".23"/>
-      <path d="M-46 -12 0 -35 46 -12 0 11Z" fill="#101829" stroke="currentColor"/>
+      <path d="M-46 -12 0 -35 46 -12 0 11Z" fill="var(--node-bg)" stroke="currentColor"/>
       <path d="M-46 -12 0 -35 46 -12 0 11Z" fill="currentColor" opacity=".38"/>
       <path d="M10 12l5-2.5m4-2 5-2.5M-36-1l17 8.5" stroke="currentColor" strokeWidth="3"/>
     </g>)}
@@ -27,17 +27,17 @@ export function Topology() {
     <svg viewBox="0 0 560 355" role="img" aria-label={'Illustration of a balancer routing through ' +
       (replica ? 'two APIs' : 'one API') + ' to a shared database'}>
       <defs><pattern id="grid" width="80" height="40" patternUnits="userSpaceOnUse">
-        <path d="M0 0 80 40M0 40 80 0" fill="none" stroke="#283449"/></pattern></defs>
+        <path d="M0 0 80 40M0 40 80 0" fill="none" stroke="var(--line)"/></pattern></defs>
       <path fill="url(#grid)" d="M0 0h560v355H0z"/>
-      <g stroke="#65eaca" strokeWidth="2" fill="none">
+      <g stroke="var(--route)" strokeWidth="2" fill="none">
         <path d="M100 200 280 110 460 200"/>
         {replica && <path d="M100 200 280 290 460 200"/>}
       </g>
-      <path d="m185 150 10 2-5 9m178-10 5 9-10-1" fill="#90ffdd"/>
-      <Stack x={280} y={110} layers={2} label="API a" color="#89acff"/>
-      <Stack x={100} y={200} layers={1} label="Balancer" color="#69efd2"/>
-      <Stack x={460} y={200} layers={3} label="Database" color="#c6a2ff"/>
-      {replica && <Stack x={280} y={290} layers={2} label="API b" color="#89acff"/>}
+      <path d="m185 150 10 2-5 9m178-10 5 9-10-1" fill="var(--route)"/>
+      <Stack x={280} y={110} layers={2} label="API a" color="var(--api)"/>
+      <Stack x={100} y={200} layers={1} label="Balancer" color="var(--mint)"/>
+      <Stack x={460} y={200} layers={3} label="Database" color="var(--database)"/>
+      {replica && <Stack x={280} y={290} layers={2} label="API b" color="var(--api)"/>}
     </svg>
     <div className="drawing-foot"><Icon name="design" />Illustration <span>{replica ? 2 : 1} × 600 ops/s API</span></div>
   </figure>

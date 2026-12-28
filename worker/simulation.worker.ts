@@ -1,4 +1,5 @@
-import { resultSchema } from '../domain/decode.ts'
+import { resultSchema, runSampleSchema } from '../domain/decode.ts'
+import type { RunResult } from '../domain/models.ts'
 import { simulate } from '../simulation/engine.ts'
 import { runEnvelopeSchema, startRunSchema } from './protocol.ts'
 import type { WorkerMessage } from './protocol.ts'
@@ -23,16 +24,20 @@ scope.onmessage = ({ data }) => {
   }
 
   try {
-    let lastProgress = 0
+    let batch: RunResult['samples'][number][] = []
     const report = (completedSamples: number) => {
-      scope.postMessage({ type: 'progress', runId, completedSamples })
-      lastProgress = completedSamples
+      scope.postMessage({
+        type: 'progress', runId, completedSamples,
+        samples: batch.map(sample => runSampleSchema.parse(sample)),
+      })
+      batch = []
     }
     const interval = Math.max(1, Math.ceil(message.data.input.settings.maxSamples / 20))
-    const result = simulate(message.data.input, completedSamples => {
-      if (completedSamples - lastProgress >= interval) report(completedSamples)
+    const result = simulate(message.data.input, (completedSamples, sample) => {
+      batch.push(sample)
+      if (batch.length === interval) report(completedSamples)
     })
-    if (result.samples.length !== lastProgress) report(result.samples.length)
+    if (batch.length) report(result.samples.length)
     scope.postMessage({ type: 'completed', runId, result: resultSchema.parse(result) })
   } catch (error) {
     scope.postMessage({
