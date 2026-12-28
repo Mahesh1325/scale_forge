@@ -1,5 +1,6 @@
 import type { Cost, RunInput, RunResult } from '@/domain/models'
 import type { ReplicaProposal } from '@/optimization/replica'
+import { cloudPlans } from '@/cost/cloud-quotes'
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 function money(cents: string | null) {
@@ -15,9 +16,15 @@ function perRequest(cost: Cost) {
 
 export function CostBreakdown({ result }: { result: RunResult }) {
   const { cost } = result
+  const plan = cost.source && cloudPlans[cost.source.provider]
+  const maximum = cost.lines.reduce((current, line) => {
+    const monthly = BigInt(line.projectedMonthlyCents ?? '0')
+    return monthly > current ? monthly : current
+  }, 0n)
   return <div className="cost-breakdown">
     <h3>Estimated infrastructure cost</h3>
-    <p>{cost.catalogVersion} · USD · 730 hours/month</p>
+    <p>{plan ? `${plan.name} · ${plan.sku} · ${plan.region}` : 'Illustrative or manually entered rates'} · USD · 730 hours/month</p>
+    {cost.source && <p>Price snapshot <time dateTime={cost.source.fetchedAt}>{cost.source.fetchedAt}</time></p>}
     <table>
       <caption>One provisioned instance per node</caption>
       <thead><tr><th>Node</th><th>Utilization</th><th>Monthly</th></tr></thead>
@@ -26,7 +33,10 @@ export function CostBreakdown({ result }: { result: RunResult }) {
         return <tr key={line.resourceId}>
           <th scope="row">{line.resourceId} · {line.rateKey}</th>
           <td>{metrics ? number.format(metrics.utilization * 100) + '%' : '—'}</td>
-          <td>{money(line.projectedMonthlyCents)}</td>
+          <td>{money(line.projectedMonthlyCents)}
+            {maximum > 0n && line.projectedMonthlyCents !== null && <span className="cost-bar" aria-hidden="true"
+              style={{ width: Number(BigInt(line.projectedMonthlyCents) * 1000n / maximum) / 10 + '%' }} />}
+          </td>
         </tr>
       })}</tbody>
       <tfoot><tr><th colSpan={2}>Monthly total</th><td>{money(cost.projectedMonthlyCents)}</td></tr></tfoot>
@@ -34,7 +44,7 @@ export function CostBreakdown({ result }: { result: RunResult }) {
     {cost.missingRateKeys.length > 0 && <p>Missing monthly prices for {cost.missingRateKeys.join(', ')}. Apply prices and rerun.</p>}
     <p>Hourly {money(cost.projectedHourlyCents)} · Run {money(cost.horizonCents)}</p>
     <p>Cost per successful request {perRequest(cost)}</p>
-    <p>Illustrative rates include time offline. Usage fees and transfer charges are excluded. Totals sum rounded node charges. Unit cost uses unrounded charges.</p>
+    <p>Provisioned time includes simulated outages. {plan && 'Each node represents a self-managed VM. '}Storage, managed services, usage fees, and transfer charges are excluded. Totals sum rounded node charges.</p>
   </div>
 }
 
@@ -58,8 +68,9 @@ export function Comparison({ baseline, candidate, proposal, disabled, onApply }:
   const before = baseline.cost.projectedMonthlyCents
   const after = candidate.cost.projectedMonthlyCents
   const delta = before !== null && after !== null ? BigInt(after) - BigInt(before) : null
+  const compared = [{ label: 'Original', run: baseline }, { label: 'With API ' + proposal.replicaId, run: candidate }]
   const rows: [string, (result: RunResult) => string][] = [
-    ['Offered requests', result => number.format(result.summary.offered)],
+    ['Arrivals (full run)', result => number.format(result.summary.offered)],
     ['Successful requests', result => number.format(result.summary.succeeded)],
     ['Failed requests', result => number.format(result.summary.failed)],
     ['Pending requests', result => number.format(result.summary.pendingAtEnd)],
@@ -82,6 +93,17 @@ export function Comparison({ baseline, candidate, proposal, disabled, onApply }:
     }
   }
   return <div className="comparison">
+    <p>Both designs receive the same {number.format(baseline.summary.offered)} arrivals over {number.format(proposal.input.durationMs / 1000)} s. Capacity and routing determine what each design completes.</p>
+    {baseline.summary.offered > 0 && <figure className="comparison-chart">
+      <figcaption>Share of arrivals completed</figcaption>
+      {compared.map(({ label, run }) =>
+        <div key={label}><span>{label}</span><span>{percent(run)}</span>
+          <span className="comparison-track" aria-hidden="true"><i style={{
+            width: 100 * run.summary.succeeded / run.summary.offered + '%',
+          }} /></span>
+        </div>
+      )}
+    </figure>}
     <table>
       <caption>Same workload, faults, prices and seed {proposal.input.seed}</caption>
       <thead><tr><th>Modeled result</th><th>Original</th><th>With API {proposal.replicaId}</th></tr></thead>

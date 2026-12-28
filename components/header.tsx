@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Icon } from './icon'
+import { ThemeControl } from './theme-control'
 
 export function Header() {
   const current = usePathname()
@@ -15,6 +16,7 @@ export function Header() {
       </Link>
       {current === '/simulator' ? <Link href="/designs" target="_blank">Account storage<span className="sr-only"> (new tab)</span></Link>
         : <Link className="nav-launch" href="/simulator">Workspace <Icon name="arrow" size={15} /></Link>}
+      <ThemeControl />
     </nav>
   </div></header>
 }

@@ -9,6 +9,7 @@ import { prepareRunInput } from './run-input'
 import { SimulationTimeline, type CanvasHealth } from './simulation-timeline'
 import { proposeReplica } from '@/optimization/replica'
 import { Comparison, CostBreakdown } from './cost-results'
+import { charts, formatSample, reading, SampleChart } from './sample-chart'
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
@@ -21,18 +22,25 @@ export function SimulationPanel({ input, invalid, pending, onHealth, onApply }: 
   const [result, setResult] = useState<RunResult | null>(null)
   const [candidate, setCandidate] = useState<RunResult | null>(null)
   const [playbackId, setPlaybackId] = useState(0)
+  const [liveSamples, setLiveSamples] = useState<RunResult['samples']>([])
   const proposal = useMemo(() => result && proposeReplica(input, result), [input, result])
   const [notice, setNotice] = useState('')
+  const latest = liveSamples.at(-1)
   useEffect(() => () => controller.dispose(), [controller])
 
   function start(comparing = false) {
     const scenario = comparing && proposal ? proposal.input : input
+    setLiveSamples([])
     try {
       const snapshot = prepareRunInput(scenario.graph, scenario)
       const runId = controller.start(snapshot, {
-        onProgress(samples) { setNotice('Simulation running · ' + samples + ' samples completed.') },
+        onProgress(count, _runId, samples) {
+          setNotice('Simulation running · ' + count + ' samples completed.')
+          if (!comparing) setLiveSamples(current => [...current, ...samples])
+        },
         onResult(value) {
           setActive(null)
+          setLiveSamples([])
           if (comparing) setCandidate(value)
           else {
             setResult(value)
@@ -43,6 +51,7 @@ export function SimulationPanel({ input, invalid, pending, onHealth, onApply }: 
         },
         onError(error) {
           setActive(null)
+          setLiveSamples([])
           setNotice(error.message)
         },
       })
@@ -62,6 +71,7 @@ export function SimulationPanel({ input, invalid, pending, onHealth, onApply }: 
     {active && <button className="editor-action" onClick={() => {
       controller.cancel(active)
       setActive(null)
+      setLiveSamples([])
       setNotice('Simulation cancelled.')
     }}>Cancel run</button>}
     </div>
@@ -69,21 +79,29 @@ export function SimulationPanel({ input, invalid, pending, onHealth, onApply }: 
     {pending && <p>Apply your {pending} edits before running or saving. Results reflect the last applied settings.</p>}
     {!invalid && !pending && !result && !active && <p className="run-hint">Ready to simulate. Run the starter to see where traffic slows down, or set your own rates in Simulation Lab.</p>}
     <p role="status">{notice}</p>
+    {active && latest && <section className="live-chart" aria-label="Live simulation samples">
+      <h3>Live simulated traffic</h3>
+      <SampleChart samples={liveSamples} chart={charts.traffic} faults={input.failures} />
+      <p>{formatSample.format(latest.window.startMs / 1000)}–{formatSample.format(latest.window.endMs / 1000)} s ·
+        {' '}{charts.traffic.series.map(series =>
+          series.label + ' ' + reading(charts.traffic, series.read(latest, undefined)) + ' requests/s').join(' · ')}</p>
+    </section>}
     {result && <>
       <div className="result-columns">
         <dl className="run-summary">
           {([
-            ['Offered requests', result.summary.offered],
+            ['Arrivals (full run)', result.summary.offered],
             ['Successful requests', result.summary.succeeded],
             ['Failed requests', result.summary.failed],
             ['Pending requests', result.summary.pendingAtEnd],
-            ['Throughput (requests/s)', result.summary.successfulPerSecond],
+            ['Average successful throughput (requests/s)', result.summary.successfulPerSecond],
             ['Estimated p95 latency (ms)', result.summary.latency.p95Ms],
           ] as const).map(([label, value]) => <div key={label}>
             <dt>{label}</dt><dd>{value === null ? 'Unavailable' : number.format(value)}</dd>
           </div>)}
         </dl>
-        <SimulationTimeline key={playbackId} result={result} onHealth={onHealth} scheduledFaults={input.failures} />
+        <p className="result-scope">Over {number.format(input.durationMs / 1000)} s, the workload offered an average of {number.format(result.summary.offered * 1000 / input.durationMs)} requests/s. Arrivals equal successful, failed and pending requests combined. Pending work was still queued at the end.</p>
+        <SimulationTimeline key={playbackId} result={result} nodes={input.graph.nodes} onHealth={onHealth} scheduledFaults={input.failures} />
       </div>
       <div className="result-details">
       <CostBreakdown result={result} />

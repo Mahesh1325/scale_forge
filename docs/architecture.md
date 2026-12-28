@@ -68,10 +68,14 @@ Use discriminated unions for structured-cloneable messages, with one unique `run
 | Direction | Proposed contract |
 | --- | --- |
 | Controller → worker | `start` with `runId` and `input: RunInput`. |
-| Worker → controller | `progress` with `runId` and simulated samples processed, `completed` with `runId`, `RunResult`, `CostEstimate` and recommendations, or `error` with `runId`, code and recoverable message. |
+| Worker → controller | `progress` with `runId`, cumulative sample count and the newly completed sample batch, `completed` with `runId` and `RunResult` including the cost estimate, or `error` with `runId`, code and recoverable message. |
 | UI → controller | `cancel` with `runId`. For the active run, revoke its ID before terminating the worker and mark it cancelled. A timeout follows the same cleanup path and reports a timeout. Termination also stops a synchronous calculation while the worker is busy. |
 
 Accept progress and terminal messages only from the current worker instance for its active `runId`. Retire that ID on completion, error, cancellation or replacement. A late event cannot update the displayed comparison or replace a newer result. Start the next run with a fresh worker after cancellation or worker failure. Verify success, cancellation, worker failure and stale events in controller tests.
+
+The worker sends up to 20 contiguous batches, each containing up to 30 completed windows. The controller validates the windows and cumulative count against the active input. Live charts consume these interim windows and clear them on completion, error or cancellation. The completed run remains the source for playback, comparisons and saved results.
+
+The Cost Lab requests public on-demand VM prices through the server-side `GET /api/pricing` route. The server validates each provider's quote independently. When a user applies a quote, the editor converts it to a 730-hour monthly rate and records the provider and fetch time with the rates. The worker and saved designs consume that pricing snapshot so replay never depends on a provider request. The [README](../README.md#limits) describes coverage and configuration.
 
 ### Storefront walkthrough
 

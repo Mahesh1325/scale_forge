@@ -17,7 +17,12 @@ test('take, skip and restart the guided tour through an applied replica', async 
   await expect(page.locator('#design')).toBeFocused()
   await button('Open starter').click()
   await advance(2)
-  await page.locator('.react-flow__node[data-id="a"]').press('Enter')
+  const api = page.locator('.react-flow__node[data-id="a"]')
+  // Opening a starter remounts the canvas. Nodes can be attached before React Flow measures them.
+  await expect(api).toBeVisible()
+  await api.focus()
+  await expect(api).toBeFocused()
+  await page.keyboard.press('Enter')
   await expect(page.getByLabel('Inspect node or connection')).toHaveValue('node:a')
   await advance(3)
   await button('Apply workload').click()

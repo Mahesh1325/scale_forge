@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Graph, RunInput, RunResult } from './models'
+import { cloudProviders } from './models.ts'
 import { MAX_GRAPH_EDGES, MAX_GRAPH_NODES, topologyIssues } from './topology.ts'
 
 const id = z.string().min(1).max(256)
@@ -28,17 +29,21 @@ export const graphSchema = z.object({ingressNodeId:id,nodes:z.array(nodeSchema).
 export const templateSchema = z.object({slug: z.string(), schema_version: z.literal(1), graph: graphSchema})
 const segment = z.object({startMs:ms,endMs:ms,startRps:mass.max(1e6),endRps:mass.max(1e6)}).refine(s=>s.endMs>s.startMs)
 const segments = z.array(segment).max(1024).refine(a=>a.every((s,i)=>i===0 || a[i-1].endMs<=s.startMs))
+export const trafficProfileSchema = z.discriminatedUnion('kind',[
+  z.object({kind:z.literal('segments'),segments}),
+  z.object({kind:z.literal('periodic'),segments,periodMs:z.int().positive()})])
 const decimal = z.string().regex(/^\d+(\.\d+)?$/)
 const cents = z.string().regex(/^\d+$/).nullable()
+export const cloudSourceSchema = z.object({ provider: z.enum(cloudProviders), fetchedAt: z.iso.datetime() })
 const settings = z.object({maxSamples:z.int().min(1).max(600),measurementWindows:z.array(window).max(16),
   healthThresholds:z.object({warningUtilization:ratio,saturationUtilization:ratio,warningOccupancy:ratio,latencyBudgetMs:mass.optional()})
     .refine(t=>t.warningUtilization<=t.saturationUtilization)})
 export const inputSchema = z.object({schemaVersion:z.literal(1),engineVersion:z.literal('aggregate-flow-v1'),stepMs:z.int().min(10).max(1000),
   durationMs:z.int().min(1).max(600000),seed:z.int().min(0).max(4294967295), graph:graphSchema,
-  traffic:z.object({profile:z.discriminatedUnion('kind',[z.object({kind:z.literal('segments'),segments}),z.object({kind:z.literal('periodic'),segments,periodMs:z.int().positive()})]),
+  traffic:z.object({profile:trafficProfileSchema,
     classes:z.array(z.object({id,operation:z.enum(['read','write']),fraction:ratio})).min(1).max(1024)}),
   failures:z.array(z.object({id,nodeId:id,slotId:id.optional(),startMs:ms,durationMs:z.int().positive(),factor:ratio})).max(1024),settings,
-  pricing:z.object({catalogVersion:id,rates:z.array(z.object({key:id,usdPerBundle:decimal,bundleSize:decimal.refine(s=>/[1-9]/.test(s)),unit:id})),
+  pricing:z.object({catalogVersion:id,source:cloudSourceSchema.optional(),rates:z.array(z.object({key:id,usdPerBundle:decimal,bundleSize:decimal.refine(s=>/[1-9]/.test(s)),unit:id})),
     meters:z.array(z.object({resourceId:id,rateKey:id,quantityPerUnit:decimal,trigger:z.enum(['provisionedHour','provisionedMonth','traversal','admitted','processed','enqueued'])}))})
 }).refine(v=>{
   const aligned=(t:number)=>t===v.durationMs || t%v.stepMs===0
@@ -64,12 +69,13 @@ const system=z.object({offered:mass,succeeded:mass,failed:mass,pendingAtEnd:mass
   asyncPendingAtEnd:mass,successfulPerSecond:mass,latency
 }).refine(s=>Math.abs(s.offered-s.succeeded-s.failed-s.pendingAtEnd)<=1e-12*Math.max(1,s.offered) &&
   (s.succeeded===0)===(s.latency.status==='noSuccesses'))
+export const runSampleSchema=z.object({window,system,nodes:z.array(metrics).max(64),
+  interval:z.object({offered:mass,succeeded:mass,failed:mass,latency}).optional()})
 export const resultSchema=z.object({summary:system,nodeSummaries:z.array(metrics).max(64),
-  samples:z.array(z.object({window,system,nodes:z.array(metrics).max(64),
-    interval:z.object({offered:mass,succeeded:mass,failed:mass,latency}).optional()})).max(600),
+  samples:z.array(runSampleSchema).max(600),
   events:z.array(z.object({atMs:ms,nodeId:id,kind:z.enum(['outage','degradation','recovery','health']),reason:id})).max(10000),
   bottlenecks:z.array(z.object({nodeId:id,window,state:z.enum(['healthy','warning','saturated','overloaded','offline']),reasons:z.array(id),signals:metrics})),
-  cost:z.object({status:z.enum(['complete','incomplete']),catalogVersion:id,currency:z.literal('USD'),missingRateKeys:z.array(id),
+  cost:z.object({status:z.enum(['complete','incomplete']),catalogVersion:id,source:cloudSourceSchema.optional(),currency:z.literal('USD'),missingRateKeys:z.array(id),
     lines:z.array(z.object({resourceId:id.optional(),rateKey:id,quantity:decimal,unit:id,horizonCents:cents,projectedMonthlyCents:cents})),
     horizonCents:cents,projectedHourlyCents:cents,projectedMonthlyCents:cents,costPerSuccessUsd:decimal.nullable(),
     costPerSuccessStatus:z.enum(['available','noSuccesses','incomplete'])})

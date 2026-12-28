@@ -4,7 +4,7 @@ import { runEnvelopeSchema, workerMessageSchema } from './protocol.ts'
 import type { RunError, StartRunMessage } from './protocol.ts'
 
 type RunCallbacks = Readonly<{
-  onProgress(completedSamples: number, runId: string): void
+  onProgress(completedSamples: number, runId: string, samples: RunResult['samples']): void
   onResult(result: RunResult, runId: string): void
   onError(error: RunError, runId: string): void
 }>
@@ -51,6 +51,9 @@ export class RunController {
       }), this.timeoutMs),
     }
     this.active = run
+    const { durationMs, settings: { maxSamples } } = message.input
+    let sampleCount = 0
+    let sampleEndMs = 0
 
     const fail = (error: RunError) => {
       if (!this.retire(run)) return
@@ -70,9 +73,20 @@ export class RunController {
 
       const value = message.data
       switch (value.type) {
-        case 'progress':
-          callbacks.onProgress(value.completedSamples, run.id)
+        case 'progress': {
+          if (value.completedSamples !== sampleCount + value.samples.length ||
+            value.completedSamples > maxSamples ||
+            value.samples.some(({ window }, index) =>
+              window.startMs !== (index === 0 ? sampleEndMs : value.samples[index - 1].window.endMs) ||
+              window.endMs > durationMs)) {
+            fail({ code: 'worker-failed', message: 'The simulation worker returned out-of-order samples.' })
+            return
+          }
+          sampleCount = value.completedSamples
+          sampleEndMs = value.samples[value.samples.length - 1].window.endMs
+          callbacks.onProgress(sampleCount, run.id, value.samples)
           break
+        }
         case 'completed':
           this.retire(run)
           callbacks.onResult(value.result, run.id)

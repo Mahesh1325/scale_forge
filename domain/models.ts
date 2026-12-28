@@ -26,8 +26,11 @@ export type Traffic = Readonly<{
   profile: TrafficProfile
   classes: readonly Readonly<{ id: string; operation: 'read' | 'write'; fraction: number }>[]
 }>
+export const cloudProviders = ['aws', 'azure', 'google'] as const
+export type CloudSource = Readonly<{ provider: typeof cloudProviders[number]; fetchedAt: string }>
 export type Pricing = Readonly<{
   catalogVersion: string
+  source?: CloudSource
   rates: readonly Readonly<{ key: string; usdPerBundle: string; bundleSize: string; unit: string }>[]
   meters: readonly Readonly<{ resourceId: string; rateKey: string; quantityPerUnit: string
     trigger: 'provisionedHour' | 'provisionedMonth' | 'traversal' | 'admitted' | 'processed' | 'enqueued' }>[]
@@ -54,6 +57,7 @@ export type SystemMetrics = Readonly<{
   asyncCompleted: number; asyncLost: number; asyncPendingAtEnd: number; successfulPerSecond: number; latency: Latency
 }>
 export type Cost = Readonly<{
+  source?: CloudSource
   status: 'complete' | 'incomplete'; catalogVersion: string; currency: 'USD'; missingRateKeys: readonly string[]
   lines: readonly Readonly<{ resourceId?: string; rateKey: string; quantity: string; unit: string; horizonCents: string | null; projectedMonthlyCents: string | null }>[]
   horizonCents: string | null; projectedHourlyCents: string | null; projectedMonthlyCents: string | null

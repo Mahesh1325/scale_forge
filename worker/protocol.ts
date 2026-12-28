@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { inputSchema, resultSchema } from '../domain/decode.ts'
+import { inputSchema, resultSchema, runSampleSchema } from '../domain/decode.ts'
 
 export const runEnvelopeSchema = z.object({ runId: z.uuid() })
 
@@ -17,7 +17,10 @@ export type RunError = z.infer<typeof runErrorSchema>
 export type StartRunMessage = z.infer<typeof startRunSchema>
 
 export const workerMessageSchema = z.discriminatedUnion('type', [
-  runEnvelopeSchema.extend({ type: z.literal('progress'), completedSamples: z.int().min(1).max(600) }),
+  runEnvelopeSchema.extend({
+    type: z.literal('progress'), completedSamples: z.int().min(1).max(600),
+    samples: z.array(runSampleSchema).min(1).max(30),
+  }),
   runEnvelopeSchema.extend({ type: z.literal('completed'), result: resultSchema }),
   runEnvelopeSchema.extend({ type: z.literal('error'), error: runErrorSchema }),
 ])

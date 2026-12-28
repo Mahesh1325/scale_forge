@@ -1,5 +1,40 @@
 import { expect, test } from '@playwright/test'
 
+test('apply a fetched cloud price and replay its saved snapshot after refresh fails', async ({ page }) => {
+  const fetchedAt = '2026-12-28T12:00:00.000Z'
+  let refreshes = 0
+  await page.route('**/api/pricing', route => {
+    refreshes++
+    return refreshes === 1 ? route.fulfill({ json: [
+      { provider: 'aws', status: 'available', hourlyUsd: 0.123, fetchedAt },
+      { provider: 'azure', status: 'unavailable' },
+      { provider: 'google', status: 'notConfigured' },
+    ] }) : route.fulfill({ status: 503 })
+  })
+  await page.goto('/simulator')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const totals = page.getByRole('row', { name: /Monthly total/ })
+  await button('Cost & Optimization').click()
+  await button('Fetch cloud prices').click()
+  await expect(page.getByText('Provider price unavailable. Refresh to retry.')).toBeVisible()
+  await expect(page.getByText('Google Cloud pricing needs a server API key.')).toBeVisible()
+  await button('Apply AWS prices').click()
+  await button('Run simulation').click()
+  await expect(totals).toContainText('$269.37')
+  await expect(page.getByText('Price snapshot ' + fetchedAt)).toBeVisible()
+  await button('Compare with replica').click()
+  await expect(page.getByRole('row', { name: 'Monthly estimate' }).getByRole('cell')).toHaveText(['$269.37', '$359.16'])
+  await button('Refresh cloud prices').click()
+  await expect(page.getByText('Cloud prices could not be loaded. Try again.')).toBeVisible()
+  await button('Save design').click()
+  await page.reload()
+  await button('Reopen saved design').click()
+  await button('Run simulation').click()
+  await expect(totals).toContainText('$269.37')
+  await expect(page.getByText('Price snapshot ' + fetchedAt)).toBeVisible()
+  expect(refreshes).toBe(2)
+})
+
 test('compare the same outage at two prices, apply explicitly and reopen the revised design', async ({ page }) => {
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })

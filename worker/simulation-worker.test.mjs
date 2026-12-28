@@ -41,11 +41,14 @@ test('matches in-process replay and request accounting in the isolated worker', 
 
   async function run() {
     const samples = []
+    const batches = []
     const result = await new Promise((resolve, reject) => {
       const runId = controller.start(input, {
-        onProgress(completed, id) {
+        onProgress(completed, id, batch) {
           assert.equal(id, runId)
-          samples.push(completed)
+          samples.push(...batch)
+          batches.push(batch.length)
+          assert.equal(completed, samples.length)
         },
         onResult(result, id) {
           assert.equal(id, runId)
@@ -55,8 +58,9 @@ test('matches in-process replay and request accounting in the isolated worker', 
         onError(error) { reject(new Error(error.message)) },
       })
     })
-    assert.ok(samples.length > 0)
-    assert.equal(samples.at(-1), result.samples.length)
+    assert.ok(batches.length > 0 && batches.length <= 20)
+    assert.ok(batches.every(size => size <= 30))
+    assert.deepEqual(samples, result.samples)
     assert.deepEqual(result, expected)
   }
 

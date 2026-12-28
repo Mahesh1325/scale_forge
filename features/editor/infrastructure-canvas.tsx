@@ -1,6 +1,7 @@
 'use client'
 
 import { Icon } from '@/components/icon'
+import { useThemePreference } from '@/components/theme-control'
 import { useMemo, type DragEvent } from 'react'
 import { Background, Controls, Handle, MarkerType, Position, ReactFlow, useReactFlow } from '@xyflow/react'
 import type { Connection, NodeProps, XYPosition } from '@xyflow/react'
@@ -31,7 +32,7 @@ function NodeCard({ data, selected }: NodeProps<InfrastructureNode>) {
 
 const nodeTypes = { infrastructure: NodeCard }
 const availabilityLabels = { available: 'Available', degraded: 'Reduced capacity', outage: 'Unavailable', zeroCapacity: 'Zero capacity' }
-const defaultEdgeOptions = { markerEnd: { type: MarkerType.ArrowClosed, color: '#69dbca' } }
+const defaultEdgeOptions = { markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--route)' } }
 const fitViewOptions = { padding: 0.2, maxZoom: 1.15 }
 
 type Props = {
@@ -50,6 +51,7 @@ type Props = {
 export function InfrastructureCanvas({
   graph, positions, selectedNodeId, selectedEdgeId, health, onSelectNode, onSelectEdge, onPosition, onAdd, onConnect,
 }: Props) {
+  const theme = useThemePreference()
   const { screenToFlowPosition } = useReactFlow<InfrastructureNode>()
   const { nodes, edges } = useMemo(() => toCanvas(graph, positions), [graph, positions])
 
@@ -102,14 +104,14 @@ export function InfrastructureCanvas({
       onConnect={onConnect}
       fitView
       fitViewOptions={fitViewOptions}
-      colorMode="dark"
+      colorMode={theme}
       aria-label="Architecture canvas"
       deleteKeyCode={null}
       multiSelectionKeyCode={null}
       edgesReconnectable={false}
       defaultEdgeOptions={defaultEdgeOptions}
     >
-      <Background gap={19} size={1.1} color="#364459" />
+      <Background gap={19} size={1.1} color="var(--canvas-grid)" />
       <Controls showInteractive={false} />
     </ReactFlow>
   </div>

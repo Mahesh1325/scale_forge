@@ -88,6 +88,7 @@ export function estimateCost({ pricing, graph, durationMs }: Inventory, successe
   const complete = missing.size === 0
   return {
     catalogVersion: pricing.catalogVersion, currency: 'USD', status: complete ? 'complete' : 'incomplete',
+    ...(pricing.source ? { source: pricing.source } : {}),
     lines, missingRateKeys: [...missing].sort(),
     projectedMonthlyCents: complete ? monthly.toString() : null,
     projectedHourlyCents: complete ? hourly.toString() : null,
